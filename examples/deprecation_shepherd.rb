@@ -26,7 +26,7 @@ Agentic.logger.level = :fatal
 USAGE = Hash.new(0)
 module Billing
   def self.legacy_total(items) # deprecated since 2.1
-    site = caller_locations(1, 1).first.label
+    site = caller_locations(1, 1).first.base_label # no "Object#" prefix on 3.4+
     USAGE[site] += 1
     total(items) # the shim delegates; behavior identical, data collected
   end
