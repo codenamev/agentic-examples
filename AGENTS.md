@@ -9,8 +9,9 @@ gate you must pass is runnable locally, and CI runs the same command you do.
 A library of small, self-verifying Ruby programs built on the
 [agentic](https://github.com/codenamev/agentic) gem — a gem for
 self-assembling agents (Seed → Assemble → Operate → Prove → Preserve).
-In 0.3.0 its working core is plans as data, the orchestrator that runs
-them, and the journal that proves what ran. Each example applies the
+In 0.4 its working core is plans as data, the orchestrator that runs
+them, and the journal that proves what ran, with model calls going
+through RubyLLM to any provider it supports. Each example applies the
 framework to a problem **outside the framework itself**: bulk imports,
 retry policies, config reloads, drip campaigns, PII scrubbing — plus a
 few Why-Day-spirited ones. Browse the
@@ -60,7 +61,7 @@ showcase, contributors without keys — replays it deterministically.
 
 ```sh
 bin/contribute new live_my_example   # then follow live_import_mapper.rb's shape
-OPENAI_ACCESS_TOKEN=... bin/record live_my_example   # the one keyed step
+OPENAI_ACCESS_TOKEN=... bin/record live_my_example   # the one keyed step (any RubyLLM provider: see bin/record)
 bin/contribute check live_my_example                 # gates run against the replay
 ```
 
@@ -70,7 +71,8 @@ Live-tier rules, in addition to the quality bar above:
   the showcase marks the page "awaiting its first recording".
 - Only commit cassettes recorded by `bin/record` against a real model —
   a hand-written cassette turns "a real captured run" into fiction.
-  Tokens are scrubbed automatically; eyeball new cassettes anyway.
+  Keys are scrubbed automatically; eyeball new cassettes anyway, and
+  commit the `<name>.model.json` that names the provider and model.
 - Keep one recording's worth of calls small and sequential
   (`concurrency_limit: 1`) so replay order is deterministic.
 - The referee still rules: hold the model's output to falsifiable
