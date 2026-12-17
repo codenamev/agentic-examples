@@ -8,6 +8,9 @@
 # to express it: a block, a lambda, a hash. Nothing here talks to a
 # network; capabilities are just callables, so the whole plan-and-execute
 # idea is graspable in one screen.
+#
+# Runs offline; exits 0 once the poet answers, and exits 1 (by
+# exception) if the capability can't be registered or run.
 
 require "bundler/setup"
 require "agentic"
@@ -44,9 +47,10 @@ poet.add_capability("haiku")
 # 3. Ask the poet for a poem
 puts poet.execute_capability("haiku", {topic: "autumn"})[:poem]
 
-# And when you do have an API key, the same agent, the same message,
-# a real LLM - only the provider changes:
+# And when you do have an API key - any provider RubyLLM supports -
+# the same agent, the same message, a real LLM; only the provider changes:
 #
-#   Agentic.configure { |c| c.access_token = ENV["OPENAI_ACCESS_TOKEN"] }
-#   plan = Agentic::TaskPlanner.new("Write a haiku about autumn").plan
+#   Agentic.configure { |c| c.ruby_llm { |r| r.anthropic_api_key = ENV["ANTHROPIC_API_KEY"] } }
+#   llm = Agentic::LlmConfig.new(model: "claude-sonnet-4-5", provider: :anthropic)
+#   plan = Agentic::TaskPlanner.new("Write a haiku about autumn", llm).plan
 #   puts plan.to_s

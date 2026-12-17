@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # Model Receipts: "what did that run cost, and who answered?" is a
-# question for the record, not for memory. agentic 0.3.0 hands each
-# task's GenerationStats to its TaskResult (#stats), and the
+# question for the record, not for memory. agentic (since 0.3.0)
+# hands each task's GenerationStats to its TaskResult (#stats), and the
 # ExecutionJournal writes the tokens AND the model that answered on
 # every task_succeeded line - the model as the provider named it, so
 # an alias like "scripted-mini" comes back as the dated build that
@@ -11,7 +11,7 @@
 # Two honesty rules ride along. A response with no usage block is
 # journaled with no token fields - unknown is not free, so it is left
 # out of the total rather than counted as zero. And a failed task has
-# no model on its line yet (0.3.0 records it on success only).
+# no model on its line yet (agentic records it on success only).
 #
 # The provider is the stand-in: a scripted endpoint (WebMock, at an
 # unroutable .test host). The Agent, LlmClient, RubyLLM chat, the
@@ -62,7 +62,7 @@ def agent_on(model)
   Agentic::Agent.build do |a|
     a.name = model
     a.instructions = "Do the task."
-    a.llm_client = Agentic::LlmClient.new(Agentic::LlmConfig.new(model: model))
+    a.llm_client = Agentic::LlmClient.new(Agentic::LlmConfig.new(model: model, provider: :openai))
   end
 end
 
@@ -114,7 +114,7 @@ puts "  recorded the dated builds that answered - the version you can"
 puts "  reproduce, and the one to blame. 'title the release' really ran"
 puts "  (its model is named) but its provider sent no usage, so it adds"
 puts "  nothing to the total instead of adding a fake zero. the failed"
-puts "  task names no model: 0.3.0 records that on success only, so"
+puts "  task names no model: agentic records that on success only, so"
 puts "  per-model success rates can't be read from this yet - which is"
 puts "  exactly what a receipt should admit."
 puts "  failures: #{failures.empty? ? "none" : failures.join("; ")}"

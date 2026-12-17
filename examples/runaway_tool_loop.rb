@@ -3,9 +3,9 @@
 # Runaway Tool Loop: give a model a tool and it may never stop using
 # it. The carrier API answers "still in transit", the model asks
 # again, the carrier says it again - and every round is a billed
-# request. agentic 0.3.0 caps tool rounds per task by default (25;
-# `tool_rounds` in the config, AGENTIC_TOOL_ROUNDS in the shell), the
-# real RubyLLM chat enforces it, and running out fails the task with
+# request. agentic (since 0.3.0) caps tool rounds per task by default
+# (25; `tool_rounds` in the config, AGENTIC_TOOL_ROUNDS in the shell),
+# the real RubyLLM chat enforces it, and running out fails the task with
 # Errors::ToolRoundLimitError - which is never retried, because a
 # retry would buy the same rounds again.
 #
@@ -43,7 +43,8 @@ class TrackParcel < RubyLLM::Tool
   end
 end
 
-# The scripted model: the Responses API shape RubyLLM speaks. Order 3's
+# The scripted model: OpenAI's Responses API shape, which RubyLLM's
+# :openai provider speaks. Order 3's
 # carrier answers, so after one lookup the model replies. Order 7's
 # carrier never does, and this model keeps asking - the runaway.
 def scripted_model(request)
@@ -75,7 +76,7 @@ end
 support_agent = Agentic::Agent.build do |a|
   a.name = "support desk"
   a.instructions = "Answer where the customer's order is. Use track_parcel."
-  a.llm_client = Agentic::LlmClient.new(Agentic::LlmConfig.new(model: "scripted-1"))
+  a.llm_client = Agentic::LlmClient.new(Agentic::LlmConfig.new(model: "scripted-1", provider: :openai))
 end
 
 # Generous retries ON PURPOSE, naming the very error: the error's own

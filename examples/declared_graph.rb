@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Declared Graph: a plan is only as good as the order it promises. In
+# Declared Graph: a plan is only as good as the order it promises. Since
 # agentic 0.3.0 the plan document itself carries the graph - each task
 # may name an `id`, the ids it runs after (`depends_on`), the upstream
 # outputs it reads by name (`needs`), and whether its own failure

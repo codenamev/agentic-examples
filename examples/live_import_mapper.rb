@@ -16,10 +16,12 @@
 # canonically (valid emails, plans in {free,pro}, unique ids) and the
 # repairs were declared. Before the first recording it explains itself
 # and exits 0. Record once: OPENAI_ACCESS_TOKEN=... bin/record live_import_mapper
+# (or another provider's key; see bin/record).
 
 require "bundler/setup"
 require "agentic"
 require "vcr"
+require "json"
 require "tmpdir"
 
 Agentic.logger.level = :fatal
@@ -34,23 +36,47 @@ unless RECORDING || File.exist?(File.join(CASSETTES, "#{NAME}.yml"))
   puts "  bulk_import without the stub: a real LLM normalizes the messy CSV,"
   puts "  deterministic tasks batch/upsert/journal the result."
   puts "  record it once (the only step that needs a key):"
-  puts "    OPENAI_ACCESS_TOKEN=... bin/record #{NAME}"
+  puts "    OPENAI_ACCESS_TOKEN=... bin/record #{NAME}   # or any RubyLLM provider:"
+  puts "    ANTHROPIC_API_KEY=... AGENTIC_PROVIDER=anthropic AGENTIC_MODEL=claude-sonnet-4-5 bin/record #{NAME}"
   puts "  after that every run replays the recording, offline, byte-for-byte."
   exit 0
 end
+
+# Any provider RubyLLM supports can record (AGENTIC_PROVIDER/AGENTIC_MODEL);
+# the choice is kept next to the cassette so replay builds the same requests
+CHOICE_PATH = File.join(CASSETTES, "#{NAME}.model.json")
+CHOICE = if RECORDING
+  {"provider" => ENV["AGENTIC_PROVIDER"], "model" => ENV.fetch("AGENTIC_MODEL", "gpt-4o-2024-08-06")}
+else
+  File.exist?(CHOICE_PATH) ? JSON.parse(File.read(CHOICE_PATH)) : {"model" => "gpt-4o-2024-08-06"}
+end
+LLM = Agentic::LlmConfig.new(model: CHOICE["model"], provider: CHOICE["provider"]&.to_sym)
+PROVIDER_KEYS = %w[ANTHROPIC_API_KEY GEMINI_API_KEY OPENROUTER_API_KEY MISTRAL_API_KEY DEEPSEEK_API_KEY].freeze
 
 VCR.configure do |c|
   c.cassette_library_dir = CASSETTES
   c.hook_into :webmock
   c.filter_sensitive_data("<LLM_TOKEN>") { Agentic.configuration.access_token }
-  c.before_record { |i| i.request.headers.delete("Authorization") }
+  PROVIDER_KEYS.each { |env| c.filter_sensitive_data("<LLM_TOKEN>") { ENV[env] } if ENV[env] }
+  c.before_record do |i|
+    i.request.headers.delete_if { |name, _| %w[authorization x-api-key x-goog-api-key].include?(name.downcase) }
+  end
   # match on path, not full uri: a cassette recorded against a local model
   # replays fine in CI, where the client points at the default endpoint
   c.default_cassette_options = {match_requests_on: [:method, :path]}
 end
 
 # replay needs no credentials - every byte of HTTP comes from the cassette
-Agentic.configure { |c| c.access_token ||= "vcr-replay" } unless RECORDING
+Agentic.configure do |c|
+  c.access_token ||= "vcr-replay" unless RECORDING
+  c.ruby_llm do |r|
+    PROVIDER_KEYS.each do |env|
+      key = RECORDING ? ENV[env] : "vcr-replay"
+      r.public_send(:"#{env.downcase}=", key) if key
+    end
+  end
+end
+File.write(CHOICE_PATH, JSON.pretty_generate(CHOICE.compact) + "\n") if RECORDING
 
 # The CSV marketing sent at 5pm: alien headers, two damaged rows.
 HEADERS = ["Customer Ref", "Full Name", "E-Mail Addr", "Tier"]
@@ -103,7 +129,7 @@ orchestrator.add_task(import, [normalize], agent: ->(_t) {
 VCR.use_cassette(NAME, record: RECORDING ? :all : :none) do
   puts "LIVE IMPORT MAPPER (a real mind at the semantic step, discipline everywhere else)"
   puts
-  status = orchestrator.execute_plan(Agentic::DefaultAgentProvider.new).status
+  status = orchestrator.execute_plan(Agentic::DefaultAgentProvider.new(LLM)).status
   if normalize.output.nil?
     puts "  the normalize task failed: #{normalize.failure&.message}"
     exit 1

@@ -10,7 +10,12 @@ House rules:
 - Only commit cassettes produced by `bin/record` against a real model.
   Hand-written or stub-recorded cassettes would turn "a real captured
   run" into fiction - the one sin this catalog cannot afford.
-- Tokens are scrubbed automatically (`<LLM_TOKEN>`, Authorization header
-  dropped), but eyeball a new cassette once before committing.
+- Keys are scrubbed automatically (`<LLM_TOKEN>`; the Authorization,
+  x-api-key and x-goog-api-key headers dropped), but eyeball a new
+  cassette once before committing.
+- Each cassette has a `<name>.model.json` beside it naming the provider
+  and model it was recorded with (any RubyLLM provider; see
+  `bin/record`). Replay reads it to build the same requests, so commit
+  the pair.
 - Re-record when an example's prompts change: stale cassettes fail
   replay loudly (VCR raises on unmatched requests) rather than lie.
