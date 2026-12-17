@@ -12,6 +12,7 @@
 # Runs offline; exits 1 if any require is covered by nobody.
 
 require "bundler/setup"
+require "agentic" # loaded so the census names the version it audited
 
 # The census reads the agentic SOURCE - resolve the installed gem.
 # Dependencies are asked of RubyGems as DATA, not regexed from the
@@ -26,7 +27,8 @@ LIB = File.join(AGENTIC_SPEC.gem_dir, "lib")
 # require name -> gem name, where they differ
 GEM_FOR = {
   "dry/schema" => "dry-schema", "openai" => "ruby-openai",
-  "async/semaphore" => "async", "async" => "async"
+  "async/semaphore" => "async", "async" => "async",
+  "concurrent" => "concurrent-ruby"
 }.freeze
 
 # Default gems already promoted to bundled (3.4 wave) or announced
@@ -41,7 +43,8 @@ GEMIFIED = %w[
 # Genuinely-safe stdlib for the foreseeable schedule
 CORE_SAFE = %w[
   json fileutils time date yaml securerandom set singleton net/http
-  uri open3 stringio tmpdir digest erb forwardable
+  uri open3 stringio tmpdir digest erb forwardable monitor openssl
+  did_you_mean/levenshtein
 ].freeze
 
 requires = Dir[File.join(LIB, "**/*.rb")].flat_map { |file|
@@ -67,7 +70,7 @@ verdicts = requires.keys.sort.map do |name|
   [name, verdict]
 end
 
-puts "THE STDLIB CENSUS (#{requires.size} distinct requires across lib/)"
+puts "THE STDLIB CENSUS (agentic #{Agentic::VERSION}: #{requires.size} distinct requires across lib/)"
 puts
 order = {uncovered: 0, gemified: 1, declared: 2, core: 3}
 verdicts.sort_by { |_, (kind, _)| order[kind] }.each do |name, (kind, note)|
