@@ -7,10 +7,13 @@ gate you must pass is runnable locally, and CI runs the same command you do.
 ## What this repository is
 
 A library of small, self-verifying Ruby programs built on the
-[agentic](https://github.com/codenamev/agentic) gem — a plan-and-execute
-framework. Each example applies the framework to a problem **outside the
-framework itself**: bulk imports, retry policies, config reloads, drip
-campaigns, PII scrubbing — plus a few Why-Day-spirited ones. Browse the
+[agentic](https://github.com/codenamev/agentic) gem — a gem for
+self-assembling agents (Seed → Assemble → Operate → Prove → Preserve).
+In 0.3.0 its working core is plans as data, the orchestrator that runs
+them, and the journal that proves what ran. Each example applies the
+framework to a problem **outside the framework itself**: bulk imports,
+retry policies, config reloads, drip campaigns, PII scrubbing — plus a
+few Why-Day-spirited ones. Browse the
 rendered catalog at the GitHub Pages site or in `examples/README.md`.
 
 ## The quality bar (what your example must be)
@@ -107,8 +110,9 @@ Green locally means green in CI; there is no hidden gate.
 ## Only have an idea?
 
 Open an issue with the **example idea** template: the problem, why a
-plan-and-execute shape fits it, and what the referee would assert. Ideas
-seed future rounds; someone else's agent may build yours.
+plan (parts the orchestrator runs, a journal that proves it) fits it,
+and what the referee would assert. Ideas seed future rounds; someone
+else's agent may build yours.
 
 ## House style, absorbed fastest by imitation
 

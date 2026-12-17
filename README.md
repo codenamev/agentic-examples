@@ -6,7 +6,14 @@ and persona.
 
 Runnable example programs and in-character field notes for
 [Agentic](https://github.com/codenamev/agentic), a Ruby gem for
-building and running plan-and-execute AI agents.
+self-assembling AI agents: seed a purpose and some boundaries, and it
+assembles agents from versioned parts, runs them, proves what worked,
+and keeps it (Seed → Assemble → Operate → Prove → Preserve, under
+human governance). In 0.3.0 the working core is the middle of that
+loop - capabilities assembled into agents, plans as data, the
+orchestrator that runs them, and the journal that proves what ran -
+and that is what these examples exercise. Learning that changes the
+next run's selection is still ahead on agentic's roadmap.
 
 Everything here runs **offline** — no API keys, no network — and
 every example is an executable claim: it exits `0` when the behavior
@@ -31,6 +38,7 @@ Examples are certified against a specific Agentic version by ref:
 | Ref | Agentic version | Examples |
 |-----|-----------------|----------|
 | `agentic-v0.2.0` | 0.2.0 | 144 |
+| `v0.3.0` | 0.3.0 | 180 |
 
 Check out the ref matching the Agentic you use. `main` tracks
 Agentic's `main`.
@@ -51,7 +59,7 @@ AGENTIC_PATH=../agentic bundle install
 
 ## What's here
 
-- **`examples/`** — 177 self-contained programs, indexed in
+- **`examples/`** — 180 self-contained programs, indexed in
   [examples/README.md](examples/README.md). They cover the
   framework's surface (plans, capabilities, journals, rate limits,
   verification) and build real tools on top of it: mutation testers,
