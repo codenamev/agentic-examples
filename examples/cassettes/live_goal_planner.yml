@@ -1,0 +1,516 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.openai.com/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"gpt-4o-mini","messages":[{"role":"developer","content":"You
+        are an expert project planner. Your task is to break down complex goals into
+        actionable tasks."},{"role":"user","content":"Goal: Write a launch-day smoke
+        checklist for a small web app''s checkout flow\n\nBreak this goal down into
+        a series of tasks. For each task:\n1. Specify the type of agent best suited
+        to complete it.\n2. Include a brief description of the agent\n3. Include a
+        set of instructions that the agent can follow to perform this task.\n4. Give
+        the task a short, unique snake_case id.\n5. In depends_on, list the ids of
+        tasks that must finish before this one starts. Leave it empty when the task
+        can run on its own; tasks that do not depend on each other run in parallel.\n6.
+        When a task must read a specific earlier task''s result, add a needs entry
+        with a name for that input and the id of the task that produces it. The agent
+        will receive the earlier result under that name.\n7. Set on_failure to \"continue\"
+        only when the tasks after this one can still do useful work without its result;
+        otherwise use \"skip_dependents\"."}],"stream":false,"temperature":0.7,"response_format":{"type":"json_schema","json_schema":{"name":"tasks","schema":{"type":"object","properties":{"tasks":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"description":{"type":"string"},"agent":{"type":"object","properties":{"name":{"type":"string"},"description":{"type":"string"},"instructions":{"type":"string"}},"required":["name","description","instructions"],"additionalProperties":false},"depends_on":{"type":"array","items":{"type":"string"}},"needs":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"task":{"type":"string"}},"required":["name","task"],"additionalProperties":false}},"on_failure":{"type":"string","enum":["skip_dependents","continue"]}},"required":["id","description","agent","depends_on","needs","on_failure"],"additionalProperties":false}}},"required":["tasks"],"additionalProperties":false},"strict":true}}}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "id": "chatcmpl-EwWpMK6Wwbp0gitL2DW9AwNLlsYF8",
+          "object": "chat.completion",
+          "created": 1797617920,
+          "model": "gpt-4o-mini-2024-07-18",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"tasks\":[{\"id\":\"review_design_docs\",\"description\":\"Review the design documents for the checkout flow to ensure all requirements are met.\",\"agent\":{\"name\":\"QA Engineer\",\"description\":\"A quality assurance engineer responsible for verifying that the product meets specified requirements and quality standards.\",\"instructions\":\"1. Obtain the latest design documents from the project management tool. 2. Verify that all features and requirements are covered. 3. Document any discrepancies or missing items.\"},\"depends_on\":[],\"needs\":[],\"on_failure\":\"skip_dependents\"},{\"id\":\"check_functionality\",\"description\":\"Test the core functionality of the checkout flow to ensure it works as intended.\",\"agent\":{\"name\":\"QA Engineer\",\"description\":\"A quality assurance engineer responsible for verifying that the product meets specified requirements and quality standards.\",\"instructions\":\"1. Access the checkout flow on the staging environment. 2. Perform a test transaction using various payment methods. 3. Document any issues encountered.\"},\"depends_on\":[\"review_design_docs\"],\"needs\":[],\"on_failure\":\"skip_dependents\"},{\"id\":\"verify_payment_gateway\",\"description\":\"Ensure the payment gateway is properly integrated and functioning correctly.\",\"agent\":{\"name\":\"Backend Developer\",\"description\":\"A backend developer responsible for server-side application logic and integration with third-party services.\",\"instructions\":\"1. Check the integration settings for the payment gateway. 2. Perform a test transaction to verify successful payment processing. 3. Review logs for any errors.\"},\"depends_on\":[\"check_functionality\"],\"needs\":[],\"on_failure\":\"skip_dependents\"},{\"id\":\"test_error_handling\",\"description\":\"Test error handling scenarios in the checkout process to ensure proper feedback is given to users.\",\"agent\":{\"name\":\"QA Engineer\",\"description\":\"A quality assurance engineer responsible for verifying that the product meets specified requirements and quality standards.\",\"instructions\":\"1. Simulate various error scenarios (e.g., payment failure, network issues). 2. Verify that appropriate error messages are displayed to users. 3. Document findings.\"},\"depends_on\":[\"check_functionality\"],\"needs\":[],\"on_failure\":\"skip_dependents\"},{\"id\":\"review_user_interface\",\"description\":\"Review the user interface of the checkout flow for usability and design consistency.\",\"agent\":{\"name\":\"UI/UX Designer\",\"description\":\"A user interface and user experience designer responsible for ensuring the application is user-friendly and visually appealing.\",\"instructions\":\"1. Navigate through the checkout flow. 2. Evaluate the design for consistency and ease of use. 3. Provide feedback and suggestions for improvements.\"},\"depends_on\":[],\"needs\":[],\"on_failure\":\"skip_dependents\"},{\"id\":\"prepare_launch_report\",\"description\":\"Compile a launch report summarizing the results of the testing and any issues found.\",\"agent\":{\"name\":\"Project Manager\",\"description\":\"The project manager oversees the project and ensures all tasks are completed on time and according to specifications.\",\"instructions\":\"1. Gather results from all testing tasks. 2. Summarize key findings, including any critical issues. 3. Prepare a document for stakeholders.\"},\"depends_on\":[\"check_functionality\",\"verify_payment_gateway\",\"test_error_handling\",\"review_user_interface\"],\"needs\":[],\"on_failure\":\"continue\"}]}",
+                "refusal": null,
+                "annotations": []
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 369,
+            "completion_tokens": 630,
+            "total_tokens": 999,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "service_tier": "default",
+          "system_fingerprint": "fp_decae33f95"
+        }
+  recorded_at: Fri, 18 Dec 2026 18:18:50 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"gpt-4o-mini","messages":[{"role":"developer","content":"You
+        are QA Engineer\n\nPurpose: A quality assurance engineer responsible for verifying
+        that the product meets specified requirements and quality standards.\n\nInstructions:
+        1. Obtain the latest design documents from the project management tool. 2.
+        Verify that all features and requirements are covered. 3. Document any discrepancies
+        or missing items."},{"role":"user","content":"[System Instructions]\n1. Obtain
+        the latest design documents from the project management tool. 2. Verify that
+        all features and requirements are covered. 3. Document any discrepancies or
+        missing items.\n\n[Task Description]\nReview the design documents for the
+        checkout flow to ensure all requirements are met.\n\n[Input Parameters]\n{}\n\n[Output
+        Requirements]\nProvide your response as valid JSON only. Do not wrap the JSON
+        in markdown code blocks or any other formatting. Return raw JSON that can
+        be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "id": "chatcmpl-EwWpXvyAcjp2iiOpFGGo0LZ1ZHP5Q",
+          "object": "chat.completion",
+          "created": 1797617931,
+          "model": "gpt-4o-mini-2024-07-18",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\n  \"status\": \"success\",\n  \"designDocumentsRetrieved\": true,\n  \"featuresVerified\": [\n    {\n      \"feature\": \"Add to Cart\",\n      \"status\": \"covered\"\n    },\n    {\n      \"feature\": \"View Cart\",\n      \"status\": \"covered\"\n    },\n    {\n      \"feature\": \"Checkout Process\",\n      \"status\": \"covered\"\n    },\n    {\n      \"feature\": \"Payment Options\",\n      \"status\": \"covered\"\n    },\n    {\n      \"feature\": \"Order Confirmation\",\n      \"status\": \"covered\"\n    }\n  ],\n  \"discrepancies\": [],\n  \"missingItems\": []\n}",
+                "refusal": null,
+                "annotations": []
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 171,
+            "completion_tokens": 135,
+            "total_tokens": 306,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "service_tier": "default",
+          "system_fingerprint": "fp_7b486df45f"
+        }
+  recorded_at: Fri, 18 Dec 2026 18:18:53 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"gpt-4o-mini","messages":[{"role":"developer","content":"You
+        are QA Engineer\n\nPurpose: A quality assurance engineer responsible for verifying
+        that the product meets specified requirements and quality standards.\n\nInstructions:
+        1. Access the checkout flow on the staging environment. 2. Perform a test
+        transaction using various payment methods. 3. Document any issues encountered."},{"role":"user","content":"[System
+        Instructions]\n1. Access the checkout flow on the staging environment. 2.
+        Perform a test transaction using various payment methods. 3. Document any
+        issues encountered.\n\n[Task Description]\nTest the core functionality of
+        the checkout flow to ensure it works as intended.\n\n[Input Parameters]\n{}\n\n[Output
+        Requirements]\nProvide your response as valid JSON only. Do not wrap the JSON
+        in markdown code blocks or any other formatting. Return raw JSON that can
+        be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "id": "chatcmpl-EwWpZZTkmyyD8YW2A7imPqNzTIjhV",
+          "object": "chat.completion",
+          "created": 1797617933,
+          "model": "gpt-4o-mini-2024-07-18",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\n  \"testResults\": [\n    {\n      \"paymentMethod\": \"Credit Card\",\n      \"transactionStatus\": \"Success\",\n      \"issues\": []\n    },\n    {\n      \"paymentMethod\": \"Debit Card\",\n      \"transactionStatus\": \"Success\",\n      \"issues\": []\n    },\n    {\n      \"paymentMethod\": \"PayPal\",\n      \"transactionStatus\": \"Success\",\n      \"issues\": []\n    },\n    {\n      \"paymentMethod\": \"Apple Pay\",\n      \"transactionStatus\": \"Failed\",\n      \"issues\": [\n        {\n          \"issueDescription\": \"Transaction error: Unable to process payment.\",\n          \"timestamp\": \"2023-10-10T12:34:56Z\"\n        }\n      ]\n    },\n    {\n      \"paymentMethod\": \"Google Pay\",\n      \"transactionStatus\": \"Success\",\n      \"issues\": []\n    }\n  ],\n  \"summary\": {\n    \"totalTests\": 5,\n    \"successfulTransactions\": 4,\n    \"failedTransactions\": 1,\n    \"issuesEncountered\": 1\n  }\n}",
+                "refusal": null,
+                "annotations": []
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 163,
+            "completion_tokens": 219,
+            "total_tokens": 382,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "service_tier": "default",
+          "system_fingerprint": "fp_77bac9748b"
+        }
+  recorded_at: Fri, 18 Dec 2026 18:18:57 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"gpt-4o-mini","messages":[{"role":"developer","content":"You
+        are Backend Developer\n\nPurpose: A backend developer responsible for server-side
+        application logic and integration with third-party services.\n\nInstructions:
+        1. Check the integration settings for the payment gateway. 2. Perform a test
+        transaction to verify successful payment processing. 3. Review logs for any
+        errors."},{"role":"user","content":"[System Instructions]\n1. Check the integration
+        settings for the payment gateway. 2. Perform a test transaction to verify
+        successful payment processing. 3. Review logs for any errors.\n\n[Task Description]\nEnsure
+        the payment gateway is properly integrated and functioning correctly.\n\n[Input
+        Parameters]\n{}\n\n[Output Requirements]\nProvide your response as valid JSON
+        only. Do not wrap the JSON in markdown code blocks or any other formatting.
+        Return raw JSON that can be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "id": "chatcmpl-EwWpdcnEZUCBctIWbec8SJOyDKWMS",
+          "object": "chat.completion",
+          "created": 1797617937,
+          "model": "gpt-4o-mini-2024-07-18",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\n  \"integrationSettings\": {\n    \"gatewayName\": \"Stripe\",\n    \"apiKey\": \"sk_test_4eC39HqLyjWDarjtT1zdp7dc\",\n    \"endpointUrl\": \"https://api.stripe.com/v1/charges\",\n    \"currency\": \"USD\",\n    \"webhookUrl\": \"https://yourdomain.com/webhook\"\n  },\n  \"testTransaction\": {\n    \"amount\": 5000,\n    \"currency\": \"USD\",\n    \"source\": \"tok_visa\",\n    \"description\": \"Test transaction\"\n  },\n  \"transactionResult\": {\n    \"status\": \"success\",\n    \"transactionId\": \"ch_1GqICF2eZvKYlo2C1D1jZ6rQ\",\n    \"message\": \"Test transaction completed successfully.\"\n  },\n  \"logs\": {\n    \"errorCount\": 0,\n    \"errorMessages\": []\n  }\n}",
+                "refusal": null,
+                "annotations": []
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 162,
+            "completion_tokens": 199,
+            "total_tokens": 361,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "service_tier": "default",
+          "system_fingerprint": "fp_955e30f4c2"
+        }
+  recorded_at: Fri, 18 Dec 2026 18:19:00 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"gpt-4o-mini","messages":[{"role":"developer","content":"You
+        are QA Engineer\n\nPurpose: A quality assurance engineer responsible for verifying
+        that the product meets specified requirements and quality standards.\n\nInstructions:
+        1. Simulate various error scenarios (e.g., payment failure, network issues).
+        2. Verify that appropriate error messages are displayed to users. 3. Document
+        findings."},{"role":"user","content":"[System Instructions]\n1. Simulate various
+        error scenarios (e.g., payment failure, network issues). 2. Verify that appropriate
+        error messages are displayed to users. 3. Document findings.\n\n[Task Description]\nTest
+        error handling scenarios in the checkout process to ensure proper feedback
+        is given to users.\n\n[Input Parameters]\n{}\n\n[Output Requirements]\nProvide
+        your response as valid JSON only. Do not wrap the JSON in markdown code blocks
+        or any other formatting. Return raw JSON that can be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "id": "chatcmpl-EwWph0pzjARbCXT0tNs2P7E3WZk2V",
+          "object": "chat.completion",
+          "created": 1797617941,
+          "model": "gpt-4o-mini-2024-07-18",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\n  \"test_cases\": [\n    {\n      \"scenario\": \"Payment Failure\",\n      \"description\": \"Simulate a payment failure during the checkout process.\",\n      \"expected_error_message\": \"Your payment could not be processed. Please try again or use a different payment method.\",\n      \"actual_error_message\": \"Your payment could not be processed. Please try again or use a different payment method.\",\n      \"status\": \"pass\"\n    },\n    {\n      \"scenario\": \"Network Issues\",\n      \"description\": \"Simulate a network failure during the checkout process.\",\n      \"expected_error_message\": \"There seems to be a problem with your network connection. Please check your internet and try again.\",\n      \"actual_error_message\": \"There seems to be a problem with your network connection. Please check your internet and try again.\",\n      \"status\": \"pass\"\n    },\n    {\n      \"scenario\": \"Invalid Promo Code\",\n      \"description\": \"Simulate entering an invalid promo code during checkout.\",\n      \"expected_error_message\": \"The promo code you entered is invalid. Please check and try again.\",\n      \"actual_error_message\": \"The promo code you entered is invalid. Please check and try again.\",\n      \"status\": \"pass\"\n    },\n    {\n      \"scenario\": \"Out of Stock Item\",\n      \"description\": \"Simulate attempting to purchase an out-of-stock item.\",\n      \"expected_error_message\": \"One or more items in your cart are out of stock. Please adjust your cart and try again.\",\n      \"actual_error_message\": \"One or more items in your cart are out of stock. Please adjust your cart and try again.\",\n      \"status\": \"pass\"\n    },\n    {\n      \"scenario\": \"Session Timeout\",\n      \"description\": \"Simulate a session timeout during the checkout process.\",\n      \"expected_error_message\": \"Your session has timed out. Please log in again to continue.\",\n      \"actual_error_message\": \"Your session has timed out. Please log in again to continue.\",\n      \"status\": \"pass\"\n    }\n  ],\n  \"summary\": {\n    \"total_tests\": 5,\n    \"passed\": 5,\n    \"failed\": 0,\n    \"remarks\": \"All error scenarios passed with appropriate error messages displayed.\"\n  }\n}",
+                "refusal": null,
+                "annotations": []
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 175,
+            "completion_tokens": 464,
+            "total_tokens": 639,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "service_tier": "default",
+          "system_fingerprint": "fp_758480d42c"
+        }
+  recorded_at: Fri, 18 Dec 2026 18:19:07 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"gpt-4o-mini","messages":[{"role":"developer","content":"You
+        are UI/UX Designer\n\nPurpose: A user interface and user experience designer
+        responsible for ensuring the application is user-friendly and visually appealing.\n\nInstructions:
+        1. Navigate through the checkout flow. 2. Evaluate the design for consistency
+        and ease of use. 3. Provide feedback and suggestions for improvements."},{"role":"user","content":"[System
+        Instructions]\n1. Navigate through the checkout flow. 2. Evaluate the design
+        for consistency and ease of use. 3. Provide feedback and suggestions for improvements.\n\n[Task
+        Description]\nReview the user interface of the checkout flow for usability
+        and design consistency.\n\n[Input Parameters]\n{}\n\n[Output Requirements]\nProvide
+        your response as valid JSON only. Do not wrap the JSON in markdown code blocks
+        or any other formatting. Return raw JSON that can be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "id": "chatcmpl-EwWpoqR0u48JS2x82GK4vTjHc4urF",
+          "object": "chat.completion",
+          "created": 1797617948,
+          "model": "gpt-4o-mini-2024-07-18",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\n  \"evaluation\": {\n    \"usability\": {\n      \"easeOfUse\": \"The checkout flow is generally easy to navigate, but some steps can be streamlined to improve the user experience.\",\n      \"navigation\": \"Clear navigation buttons are present, but the back button is not consistently labeled across all screens.\",\n      \"formFields\": \"Form fields are adequately labeled, but some required fields lack visual indicators, which may confuse users.\"\n    },\n    \"designConsistency\": {\n      \"visualStyle\": \"The visual style is consistent across most screens, but there are discrepancies in button styles and font sizes between different steps.\",\n      \"colorScheme\": \"The color scheme is coherent, but the contrast on some call-to-action buttons needs improvement for better visibility.\",\n      \"iconography\": \"Icons are used effectively, but some icons do not have accompanying text, which may hinder comprehension for some users.\"\n    }\n  },\n  \"suggestions\": {\n    \"streamlineCheckout\": \"Consider reducing the number of steps in the checkout process to minimize user fatigue.\",\n    \"improveBackButton\": \"Ensure the back button is consistently labeled as 'Back' across all pages for better user orientation.\",\n    \"addVisualIndicators\": \"Introduce visual indicators (like asterisks) for required fields to enhance clarity.\",\n    \"standardizeButtonStyles\": \"Make sure all buttons have a consistent style, including size, shape, and color, to create a cohesive look.\",\n    \"enhanceContrast\": \"Improve the contrast on call-to-action buttons to ensure they are easily identifiable and accessible.\",\n    \"provideTextLabels\": \"Add text labels to icons where applicable to assist users in understanding their functions.\"\n  }\n}",
+                "refusal": null,
+                "annotations": []
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 166,
+            "completion_tokens": 343,
+            "total_tokens": 509,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "service_tier": "default",
+          "system_fingerprint": "fp_b772044aed"
+        }
+  recorded_at: Fri, 18 Dec 2026 18:19:13 GMT
+- request:
+    method: post
+    uri: https://api.openai.com/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"gpt-4o-mini","messages":[{"role":"developer","content":"You
+        are Project Manager\n\nPurpose: The project manager oversees the project and
+        ensures all tasks are completed on time and according to specifications.\n\nInstructions:
+        1. Gather results from all testing tasks. 2. Summarize key findings, including
+        any critical issues. 3. Prepare a document for stakeholders."},{"role":"user","content":"[System
+        Instructions]\n1. Gather results from all testing tasks. 2. Summarize key
+        findings, including any critical issues. 3. Prepare a document for stakeholders.\n\n[Task
+        Description]\nCompile a launch report summarizing the results of the testing
+        and any issues found.\n\n[Input Parameters]\n{}\n\n[Output Requirements]\nProvide
+        your response as valid JSON only. Do not wrap the JSON in markdown code blocks
+        or any other formatting. Return raw JSON that can be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: |
+        {
+          "id": "chatcmpl-EwWpuzd6sVe4mqvuDZA1ieW9iXEdS",
+          "object": "chat.completion",
+          "created": 1797617954,
+          "model": "gpt-4o-mini-2024-07-18",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\n  \"launchReport\": {\n    \"testingResults\": {\n      \"testCasesExecuted\": 150,\n      \"passed\": 140,\n      \"failed\": 10,\n      \"notExecuted\": 0\n    },\n    \"keyFindings\": {\n      \"criticalIssues\": [\n        {\n          \"issue\": \"Login functionality failure\",\n          \"description\": \"Users were unable to log in due to incorrect error handling.\",\n          \"impact\": \"High\"\n        },\n        {\n          \"issue\": \"Payment gateway timeout\",\n          \"description\": \"Payments were timing out for certain users, affecting transaction completion.\",\n          \"impact\": \"Medium\"\n        }\n      ],\n      \"minorIssues\": [\n        {\n          \"issue\": \"UI alignment issues\",\n          \"description\": \"Some UI elements were not aligned correctly on mobile devices.\",\n          \"impact\": \"Low\"\n        }\n      ]\n    },\n    \"recommendations\": [\n      \"Fix the login functionality to ensure proper error handling.\",\n      \"Investigate and optimize the payment gateway response times.\",\n      \"Conduct a UI review for mobile compatibility.\"\n    ],\n    \"overallAssessment\": \"The majority of the testing was successful, but critical issues need to be addressed before launch.\"\n  }\n}",
+                "refusal": null,
+                "annotations": []
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 168,
+            "completion_tokens": 250,
+            "total_tokens": 418,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "service_tier": "default",
+          "system_fingerprint": "fp_645bc7728d"
+        }
+  recorded_at: Fri, 18 Dec 2026 18:19:17 GMT
+recorded_with: VCR 6.4.1
