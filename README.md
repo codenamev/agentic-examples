@@ -41,7 +41,8 @@ Examples are certified against a specific Agentic version by ref:
 | Ref | Agentic version | Examples |
 |-----|-----------------|----------|
 | `agentic-v0.2.0` | 0.2.0 | 144 |
-| `main` | 0.4 (main, unreleased, `44a0f0d`) | 181 |
+| `agentic-v0.4.0` | 0.4.0 | 181 |
+| `main` | `main` (0.4.0 and later) | 181 |
 
 Check out the ref matching the Agentic you use. `main` tracks
 Agentic's `main`.
