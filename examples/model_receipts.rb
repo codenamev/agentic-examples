@@ -10,8 +10,9 @@
 #
 # Two honesty rules ride along. A response with no usage block is
 # journaled with no token fields - unknown is not free, so it is left
-# out of the total rather than counted as zero. And a failed task has
-# no model on its line yet (agentic records it on success only).
+# out of the total rather than counted as zero. And since 0.5 a failed
+# task's line names a model too - but only the one the agent was
+# configured with, because no reply arrived to name a dated build.
 #
 # The provider is the stand-in: a scripted endpoint (WebMock, at an
 # unroutable .test host). The Agent, LlmClient, RubyLLM chat, the
@@ -89,12 +90,14 @@ ROW = "  %-26s %-15s %-26s %s"
 puts format(ROW, "task", "asked for", "answered by", "tokens")
 jobs.each do |description, model|
   id = ids[model]
-  answered = state.models[id] || (state.failed_task_ids.include?(id) ? "(failed - not recorded)" : "(unknown)")
+  answered = state.models[id] || "(unknown)"
+  answered += " (failed)" if state.failed_task_ids.include?(id)
   tokens = state.tokens[id]&.fetch(:total_tokens) || "unknown"
   puts format(ROW, description, model, answered, tokens)
 end
 puts
 puts "  journal total: #{state.total_tokens} tokens across #{state.tokens.size} tasks that reported usage"
+puts "  journal cost: #{state.total_cost.inspect} (RubyLLM can't price a scripted model)"
 puts
 
 failures = []
@@ -107,15 +110,17 @@ failures << "quiet model's tokens journaled as a number" if state.tokens.key?(id
 failures << "quiet model still names its model" unless state.models[ids["scripted-quiet"]] == PROVIDER["scripted-quiet"][:dated]
 failures << "total should be 1450, unknown left out" unless state.total_tokens == 1450
 failures << "retired model should have failed" unless state.failed_task_ids.include?(ids["scripted-gone"])
-failures << "failed task carries a model" if state.models.key?(ids["scripted-gone"])
+failures << "failed task should name its configured model, not a build" unless state.models[ids["scripted-gone"]] == "scripted-gone"
+failures << "an unpriceable model was given a cost" unless state.total_cost.nil?
 
 puts "  read the receipts: the client asked for aliases and the journal"
 puts "  recorded the dated builds that answered - the version you can"
 puts "  reproduce, and the one to blame. 'title the release' really ran"
 puts "  (its model is named) but its provider sent no usage, so it adds"
-puts "  nothing to the total instead of adding a fake zero. the failed"
-puts "  task names no model: agentic records that on success only, so"
-puts "  per-model success rates can't be read from this yet - which is"
-puts "  exactly what a receipt should admit."
+puts "  nothing to the total instead of adding a fake zero; cost is nil,"
+puts "  not $0, for the same reason. the failed task names the alias it"
+puts "  was configured with, since no reply named a build - enough for"
+puts "  per-model failure counts (the ledger's input), and honest about"
+puts "  what it doesn't know."
 puts "  failures: #{failures.empty? ? "none" : failures.join("; ")}"
 exit(failures.empty? ? 0 : 1)
