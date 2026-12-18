@@ -19,3 +19,9 @@ House rules:
   the pair.
 - Re-record when an example's prompts change: stale cassettes fail
   replay loudly (VCR raises on unmatched requests) rather than lie.
+- One example may have several recordings, one per provider:
+  `<name>.yml` is the default, `<name>_<variant>.yml` (with its
+  `<name>_<variant>.model.json`) is another, recorded with
+  `bin/record <name> --as <variant>` and replayed with
+  `LIVE_CASSETTE=<variant>`. With no default, replay uses the first
+  variant, so CI still exercises a real recording.

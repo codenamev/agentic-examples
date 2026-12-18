@@ -9,9 +9,10 @@ gate you must pass is runnable locally, and CI runs the same command you do.
 A library of small, self-verifying Ruby programs built on the
 [agentic](https://github.com/codenamev/agentic) gem — a gem for
 self-assembling agents (Seed → Assemble → Operate → Prove → Preserve).
-In 0.4 its working core is plans as data, the orchestrator that runs
-them, and the journal that proves what ran, with model calls going
-through RubyLLM to any provider it supports. Each example applies the
+As of 0.5 the loop is closed: assembled agents, plans as data, the
+orchestrator that runs them, the journal that proves what ran, and the
+composition ledger that turns that evidence into the next run's
+choice, with model calls going through RubyLLM to any provider. Each example applies the
 framework to a problem **outside the framework itself**: bulk imports,
 retry policies, config reloads, drip campaigns, PII scrubbing — plus a
 few Why-Day-spirited ones. Browse the

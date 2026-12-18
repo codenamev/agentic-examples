@@ -9,13 +9,13 @@ Runnable example programs and in-character field notes for
 self-assembling AI agents: seed a purpose and some boundaries, and it
 assembles agents from versioned parts, runs them, proves what worked,
 and keeps it (Seed → Assemble → Operate → Prove → Preserve, under
-human governance). In 0.4 the working core is the middle of that
-loop - capabilities assembled into agents, plans as data, the
-orchestrator that runs them, and the journal that proves what ran -
-with every model call going through RubyLLM, so any provider it
-supports can answer. That is what these examples exercise. Learning
-that changes the next run's selection is still ahead on agentic's
-roadmap.
+human governance). As of 0.5 the whole loop runs: agents are
+assembled from the capability registry, plans run on the orchestrator,
+the journal proves what ran (with tokens, model and cost), and the
+composition ledger folds that evidence so the next run of the same
+goal picks what worked (`examples/learning_loop.rb`). Every model call
+goes through RubyLLM, so any provider it supports can answer. These
+examples exercise each stage.
 
 Everything here runs **offline** — no API keys, no network — and
 every example is an executable claim: it exits `0` when the behavior
@@ -42,7 +42,7 @@ Examples are certified against a specific Agentic version by ref:
 |-----|-----------------|----------|
 | `agentic-v0.2.0` | 0.2.0 | 144 |
 | `agentic-v0.4.0` | 0.4.0 | 181 |
-| `main` | `main` (0.4.0 and later) | 181 |
+| `main` | 0.5 (main, unreleased, `ebfec75`) | 182 |
 
 Check out the ref matching the Agentic you use. `main` tracks
 Agentic's `main`.
@@ -63,7 +63,7 @@ AGENTIC_PATH=../agentic bundle install
 
 ## What's here
 
-- **`examples/`** — 181 self-contained programs, indexed in
+- **`examples/`** — 182 self-contained programs, indexed in
   [examples/README.md](examples/README.md). They cover the
   framework's surface (plans, capabilities, journals, rate limits,
   verification) and build real tools on top of it: mutation testers,

@@ -29,8 +29,15 @@ Agentic.logger.level = :fatal
 NAME = File.basename(__FILE__, ".rb")
 CASSETTES = File.expand_path("cassettes", __dir__)
 RECORDING = ENV["RECORD"] == "1"
+# LIVE_CASSETTE=openrouter picks a second recording (<name>_openrouter.yml);
+# without it, replay uses <name>.yml, or else the first variant there is
+VARIANT = ENV["LIVE_CASSETTE"].to_s
+CASSETTE = if !VARIANT.empty? then "#{NAME}_#{VARIANT}"
+elsif RECORDING || File.exist?(File.join(CASSETTES, "#{NAME}.yml")) then NAME
+else Dir[File.join(CASSETTES, "#{NAME}_*.yml")].min.then { |f| f ? File.basename(f, ".yml") : NAME }
+end
 
-unless RECORDING || File.exist?(File.join(CASSETTES, "#{NAME}.yml"))
+unless RECORDING || File.exist?(File.join(CASSETTES, "#{CASSETTE}.yml"))
   puts "LIVE IMPORT MAPPER - not yet recorded"
   puts
   puts "  bulk_import without the stub: a real LLM normalizes the messy CSV,"
@@ -44,7 +51,7 @@ end
 
 # Any provider RubyLLM supports can record (AGENTIC_PROVIDER/AGENTIC_MODEL);
 # the choice is kept next to the cassette so replay builds the same requests
-CHOICE_PATH = File.join(CASSETTES, "#{NAME}.model.json")
+CHOICE_PATH = File.join(CASSETTES, "#{CASSETTE}.model.json")
 CHOICE = if RECORDING
   {"provider" => ENV["AGENTIC_PROVIDER"], "model" => ENV.fetch("AGENTIC_MODEL", "gpt-4o-2024-08-06")}
 else
@@ -60,10 +67,18 @@ VCR.configure do |c|
   PROVIDER_KEYS.each { |env| c.filter_sensitive_data("<LLM_TOKEN>") { ENV[env] } if ENV[env] }
   c.before_record do |i|
     i.request.headers.delete_if { |name, _| %w[authorization x-api-key x-goog-api-key].include?(name.downcase) }
+    # response headers can name the account (organization, project, cookies)
+    i.response.headers.select! { |name, _| name.casecmp?("content-type") }
+    # models quote key-shaped strings (Stripe's docs test key, say); keep
+    # none. Requests too: a later task's prompt carries earlier outputs, and
+    # replay rebuilds it from the redacted replies, so the bodies still match
+    [i.response, i.request].each { |part| part.body = part.body.gsub(/sk_(live|test)_[A-Za-z0-9]+/, "<REDACTED_KEY>") }
   end
-  # match on path, not full uri: a cassette recorded against a local model
-  # replays fine in CI, where the client points at the default endpoint
-  c.default_cassette_options = {match_requests_on: [:method, :path]}
+  # match on the whole request, body included: a prompt that changed since
+  # the recording fails replay instead of borrowing another task's answer
+  # and every recorded interaction must be used: leftovers mean the cassette
+  # holds more than this run asked for
+  c.default_cassette_options = {match_requests_on: [:method, :uri, :body], allow_unused_http_interactions: false}
 end
 
 # replay needs no credentials - every byte of HTTP comes from the cassette
@@ -93,7 +108,8 @@ Agentic::TaskOutputSchemas.register(:canonical_rows,
     s.array :rows, items: {
       type: "object",
       properties: {id: {type: "string"}, email: {type: "string"}, plan: {type: "string"}},
-      required: %w[id email plan]
+      required: %w[id email plan],
+      additionalProperties: false # OpenAI's strict structured output requires it
     }
     s.array :repairs, items: {type: "string"}
   end)
@@ -126,7 +142,9 @@ orchestrator.add_task(import, [normalize], agent: ->(_t) {
   :imported
 })
 
-VCR.use_cassette(NAME, record: RECORDING ? :all : :none) do
+# the verdict leaves the block before exit, so VCR's eject can still check
+# that every recorded interaction was used
+verdict = VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
   puts "LIVE IMPORT MAPPER (a real mind at the semantic step, discipline everywhere else)"
   puts
   status = orchestrator.execute_plan(Agentic::DefaultAgentProvider.new(LLM)).status
@@ -155,5 +173,6 @@ VCR.use_cassette(NAME, record: RECORDING ? :all : :none) do
   puts "  unswapped row u3, read 'premium' as a paid tier - and the referee"
   puts "  still holds it to falsifiable claims. minds for meaning, machines"
   puts "  for mechanics, one plan for both."
-  exit(failures.empty? ? 0 : 1)
+  failures.empty? ? 0 : 1
 end
+exit(verdict)
