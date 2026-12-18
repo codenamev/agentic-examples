@@ -2,27 +2,27 @@
 http_interactions:
 - request:
     method: post
-    uri: https://api.openai.com/v1/chat/completions
+    uri: https://api.openai.com/v1/responses
     body:
       encoding: UTF-8
-      string: '{"model":"gpt-4o-mini","messages":[{"role":"developer","content":"You
-        are data steward\n\nInstructions: Map the given headers onto the canonical
-        schema {id, email, plan}. Repair obviously damaged rows (swapped fields, whitespace,
-        casing). plan must be exactly ''free'' or ''pro''; map unknown paid tiers
-        to ''pro''. List every repair you made, one short sentence each."},{"role":"user","content":"[System
-        Instructions]\nMap the given headers onto the canonical schema {id, email,
-        plan}. Repair obviously damaged rows (swapped fields, whitespace, casing).
-        plan must be exactly ''free'' or ''pro''; map unknown paid tiers to ''pro''.
-        List every repair you made, one short sentence each.\n\n[Task Description]\nNormalize
-        this CSV export into canonical import rows\n\n[Input Parameters]\n{\n  \"headers\":
-        [\n    \"Customer Ref\",\n    \"Full Name\",\n    \"E-Mail Addr\",\n    \"Tier\"\n  ],\n  \"rows\":
+      string: '{"model":"gpt-4o-mini","input":[{"role":"user","content":"[System Instructions]\nMap
+        the given headers onto the canonical schema {id, email, plan}. Repair obviously
+        damaged rows (swapped fields, whitespace, casing). plan must be exactly ''free''
+        or ''pro''; map unknown paid tiers to ''pro''. List every repair you made,
+        one short sentence each.\n\n[Task Description]\nNormalize this CSV export
+        into canonical import rows\n\n[Input Parameters]\n{\n  \"headers\": [\n    \"Customer
+        Ref\",\n    \"Full Name\",\n    \"E-Mail Addr\",\n    \"Tier\"\n  ],\n  \"rows\":
         [\n    [\n      \"u1\",\n      \"Ada Lovelace\",\n      \"ada@example.com\",\n      \"pro\"\n    ],\n    [\n      \"u2\",\n      \"Grace
         Hopper\",\n      \"grace@example.com\",\n      \"free\"\n    ],\n    [\n      \"u3\",\n      \"hopper2@example.com\",\n      \"Mary
         Hopper\",\n      \"free\"\n    ],\n    [\n      \"u4\",\n      \"Jean Jennings\",\n      \"jean@example.com\",\n      \"Pro
         \"\n    ],\n    [\n      \"u5\",\n      \"Kay Antonelli\",\n      \"kay@example.com\",\n      \"premium\"\n    ]\n  ]\n}\n\n[Output
         Requirements]\nProvide your response as a structured JSON object that follows
         the specified schema. Do not include any markdown formatting, code blocks,
-        or additional text - just the raw JSON.\n"}],"stream":false,"temperature":0.7,"response_format":{"type":"json_schema","json_schema":{"name":"canonical_rows","schema":{"type":"object","properties":{"rows":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"email":{"type":"string"},"plan":{"type":"string"}},"required":["id","email","plan"],"additionalProperties":false}},"repairs":{"type":"array","items":{"type":"string"}}},"required":["rows","repairs"],"additionalProperties":false},"strict":true}}}'
+        or additional text - just the raw JSON.\n"}],"instructions":"You are data
+        steward\n\nInstructions: Map the given headers onto the canonical schema {id,
+        email, plan}. Repair obviously damaged rows (swapped fields, whitespace, casing).
+        plan must be exactly ''free'' or ''pro''; map unknown paid tiers to ''pro''.
+        List every repair you made, one short sentence each.","stream":false,"store":false,"include":[],"temperature":0.7,"text":{"format":{"type":"json_schema","name":"canonical_rows","schema":{"type":"object","properties":{"rows":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"email":{"type":"string"},"plan":{"type":"string"}},"required":["id","email","plan"],"additionalProperties":false}},"repairs":{"type":"array","items":{"type":"string"}}},"required":["rows","repairs"],"additionalProperties":false},"strict":true}}}'
     headers:
       User-Agent:
       - Faraday v2.16.0
@@ -41,42 +41,149 @@ http_interactions:
       - application/json
     body:
       encoding: ASCII-8BIT
-      string: |
+      string: |-
         {
-          "id": "chatcmpl-EwWpBEgDxvDSHclmJek83bRnLU2GJ",
-          "object": "chat.completion",
-          "created": 1797617909,
+          "access_programs": null,
+          "background": false,
+          "billing": {
+            "payer": "developer"
+          },
+          "completed_at": 1797623434,
+          "created_at": 1797623431,
+          "error": null,
+          "frequency_penalty": 0.0,
+          "id": "resp_02c8a942e3eaded2016b258e87978487d2b95bb5523c732951",
+          "image": {
+            "context_compression": "disabled"
+          },
+          "incomplete_details": null,
+          "input_transformations": [],
+          "instructions": "You are data steward\n\nInstructions: Map the given headers onto the canonical schema {id, email, plan}. Repair obviously damaged rows (swapped fields, whitespace, casing). plan must be exactly 'free' or 'pro'; map unknown paid tiers to 'pro'. List every repair you made, one short sentence each.",
+          "max_output_tokens": null,
+          "max_tool_calls": null,
           "model": "gpt-4o-mini-2024-07-18",
-          "choices": [
+          "moderation": null,
+          "object": "response",
+          "output": [
             {
-              "index": 0,
-              "message": {
-                "role": "assistant",
-                "content": "{\"rows\":[{\"id\":\"u1\",\"email\":\"ada@example.com\",\"plan\":\"pro\"},{\"id\":\"u2\",\"email\":\"grace@example.com\",\"plan\":\"free\"},{\"id\":\"u3\",\"email\":\"hopper2@example.com\",\"plan\":\"free\"},{\"id\":\"u4\",\"email\":\"jean@example.com\",\"plan\":\"pro\"},{\"id\":\"u5\",\"email\":\"kay@example.com\",\"plan\":\"pro\"}],\"repairs\":[\"Mapped 'Customer Ref' to 'id'.\",\"Mapped 'E-Mail Addr' to 'email'.\",\"Mapped 'Tier' to 'plan'.\",\"Corrected 'Pro ' to 'pro' by trimming whitespace.\",\"Mapped 'premium' to 'pro' as it is an unknown paid tier.\"]}",
-                "refusal": null,
-                "annotations": []
-              },
-              "logprobs": null,
-              "finish_reason": "stop"
+              "content": [
+                {
+                  "annotations": [],
+                  "logprobs": [],
+                  "text": "{\"rows\":[{\"id\":\"u1\",\"email\":\"ada@example.com\",\"plan\":\"pro\"},{\"id\":\"u2\",\"email\":\"grace@example.com\",\"plan\":\"free\"},{\"id\":\"u3\",\"email\":\"hopper2@example.com\",\"plan\":\"free\"},{\"id\":\"u4\",\"email\":\"jean@example.com\",\"plan\":\"pro\"},{\"id\":\"u5\",\"email\":\"kay@example.com\",\"plan\":\"pro\"}],\"repairs\":[\"Mapped 'Customer Ref' to 'id'.\",\"Mapped 'E-Mail Addr' to 'email'.\",\"Mapped 'Tier' to 'plan'.\",\"Swapped fields for row 3, corrected email and name.\",\"Trimmed whitespace in 'Pro ' to 'pro' for row 4.\",\"Mapped 'premium' to 'pro' for row 5.\"]}",
+                  "type": "output_text"
+                }
+              ],
+              "id": "msg_02c8a942e3eaded2016b258e880e2487d28805d1d6174be459",
+              "role": "assistant",
+              "status": "completed",
+              "type": "message"
             }
           ],
-          "usage": {
-            "prompt_tokens": 423,
-            "completion_tokens": 147,
-            "total_tokens": 570,
-            "prompt_tokens_details": {
-              "cached_tokens": 0,
-              "audio_tokens": 0
+          "parallel_tool_calls": true,
+          "presence_penalty": 0.0,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "prompt_cache_retention": "in_memory",
+          "reasoning": {
+            "context": null,
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "status": "completed",
+          "store": false,
+          "temperature": 0.7,
+          "text": {
+            "format": {
+              "description": null,
+              "name": "canonical_rows",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "plan": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "email",
+                        "plan"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "repairs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "rows",
+                  "repairs"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true,
+              "type": "json_schema"
             },
-            "completion_tokens_details": {
-              "reasoning_tokens": 0,
-              "audio_tokens": 0,
-              "accepted_prediction_tokens": 0,
-              "rejected_prediction_tokens": 0
+            "verbosity": "medium"
+          },
+          "tool_choice": "auto",
+          "tool_usage": {
+            "image_gen": {
+              "input_tokens": 0,
+              "input_tokens_details": {
+                "image_tokens": 0,
+                "text_tokens": 0
+              },
+              "output_tokens": 0,
+              "output_tokens_details": {
+                "image_tokens": 0,
+                "text_tokens": 0
+              },
+              "total_tokens": 0
+            },
+            "web_search": {
+              "num_requests": 0
             }
           },
-          "service_tier": "default",
-          "system_fingerprint": "fp_b654537e51"
+          "tools": [],
+          "top_logprobs": 0,
+          "top_p": 1.0,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 420,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 161,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 581
+          },
+          "user": null,
+          "metadata": {}
         }
-  recorded_at: Fri, 18 Dec 2026 18:18:31 GMT
+  recorded_at: Fri, 18 Dec 2026 19:50:34 GMT
 recorded_with: VCR 6.4.1
