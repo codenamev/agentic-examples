@@ -76,7 +76,9 @@ VCR.configure do |c|
   end
   # match on the whole request, body included: a prompt that changed since
   # the recording fails replay instead of borrowing another task's answer
-  c.default_cassette_options = {match_requests_on: [:method, :uri, :body]}
+  # and every recorded interaction must be used: leftovers mean the cassette
+  # holds more than this run asked for
+  c.default_cassette_options = {match_requests_on: [:method, :uri, :body], allow_unused_http_interactions: false}
 end
 
 # replay needs no credentials - every byte of HTTP comes from the cassette
@@ -140,7 +142,9 @@ orchestrator.add_task(import, [normalize], agent: ->(_t) {
   :imported
 })
 
-VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
+# the verdict leaves the block before exit, so VCR's eject can still check
+# that every recorded interaction was used
+verdict = VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
   puts "LIVE IMPORT MAPPER (a real mind at the semantic step, discipline everywhere else)"
   puts
   status = orchestrator.execute_plan(Agentic::DefaultAgentProvider.new(LLM)).status
@@ -169,5 +173,6 @@ VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
   puts "  unswapped row u3, read 'premium' as a paid tier - and the referee"
   puts "  still holds it to falsifiable claims. minds for meaning, machines"
   puts "  for mechanics, one plan for both."
-  exit(failures.empty? ? 0 : 1)
+  failures.empty? ? 0 : 1
 end
+exit(verdict)

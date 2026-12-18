@@ -72,7 +72,9 @@ VCR.configure do |c|
   end
   # match on the whole request, body included: a prompt that changed since
   # the recording fails replay instead of borrowing another task's answer
-  c.default_cassette_options = {match_requests_on: [:method, :uri, :body]}
+  # and every recorded interaction must be used: leftovers mean the cassette
+  # holds more than this run asked for
+  c.default_cassette_options = {match_requests_on: [:method, :uri, :body], allow_unused_http_interactions: false}
   c.after_http_request { |request, _response| SENT << request.body.to_s }
 end
 SENT = [] # every request body, recorded or replayed
@@ -91,7 +93,9 @@ File.write(CHOICE_PATH, JSON.pretty_generate(CHOICE.compact) + "\n") if RECORDIN
 
 GOAL = "Write a launch-day smoke checklist for a small web app's checkout flow"
 
-VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
+# the verdict leaves the block before exit, so VCR's eject can still check
+# that every recorded interaction was used
+verdict = VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
   puts "LIVE GOAL PLANNER (goal -> plan -> agents -> results, no stubs)"
   puts
   puts "  goal: #{GOAL.inspect}"
@@ -181,5 +185,6 @@ VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
   puts "  agent specs, and the outputs. the recording IS the proof - replay"
   puts "  it anywhere, keyless, and the same real run re-testifies."
   puts "  failures: #{failures.empty? ? "none" : failures.join("; ")}"
-  exit(failures.empty? ? 0 : 1)
+  failures.empty? ? 0 : 1
 end
+exit(verdict)

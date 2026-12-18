@@ -52,9 +52,21 @@ end
 cassette = File.join(ROOT, "examples", "cassettes", "#{variant.empty? ? name : "#{name}_#{variant}"}.yml")
 puts "RECORDING #{name} against a real LLM..."
 puts
+# VCR's record: :all keeps old interactions that no new request matched,
+# so a re-recording starts from an empty cassette; the old one is set
+# aside and put back if the run fails
+backup = "#{cassette}.previous"
+File.rename(cassette, backup) if File.exist?(cassette)
 ok = system({"RECORD" => "1", "LIVE_CASSETTE" => variant, "BUNDLE_GEMFILE" => File.join(ROOT, "Gemfile")},
   RbConfig.ruby, "-rbundler/setup", path)
 puts
+if File.exist?(backup)
+  if ok && File.exist?(cassette)
+    File.delete(backup)
+  else
+    File.rename(backup, cassette)
+  end
+end
 if ok && File.exist?(cassette)
   puts "  recorded #{cassette.sub(ROOT + "/", "")} (#{File.size(cassette)} bytes, keys scrubbed)"
   puts "  and #{cassette.sub(ROOT + "/", "").sub(/\.yml\z/, ".model.json")} (provider and model)."
@@ -62,6 +74,6 @@ if ok && File.exist?(cassette)
   replay = variant.empty? ? "bin/contribute check #{name}" : "LIVE_CASSETTE=#{variant} bin/contribute check #{name}"
   puts "  every future run replays it - verify with: #{replay}"
 else
-  puts "  recording did not complete - the run above says why. nothing was committed."
+  puts "  recording did not complete - the run above says why. the previous cassette, if any, is back."
   exit 1
 end
