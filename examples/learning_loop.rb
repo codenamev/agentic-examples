@@ -9,8 +9,9 @@
 # model A, and fails. Run 2 sees A's loss and tries candidate model B,
 # which works. Run 3 picks B again because B is now promoted.
 #
-# The providers are the stand-ins: WebMock answers OpenAI's Responses
-# API (net connect disabled, so nothing leaves the machine). Model A
+# The providers are the stand-ins: WebMock answers OpenAI's Chat
+# Completions API, which agentic uses for non-reasoning OpenAI models
+# (net connect disabled, so nothing leaves the machine). Model A
 # answers every task with a 400; model B answers. The planner, the
 # assembly, the orchestrator, RubyLLM's chat, the journal and the
 # ledger are the real code, and the journal, ledger and agent store all
@@ -45,9 +46,9 @@ end
 
 def reply(model, text)
   {status: 200, headers: {"Content-Type" => "application/json"},
-   body: {id: "resp_#{TASK_CALLS.size}", object: "response", model: model, status: "completed",
-          output: [{type: "message", id: "m", role: "assistant", content: [{type: "output_text", text: text}]}],
-          usage: {input_tokens: 200, output_tokens: 50, total_tokens: 250}}.to_json}
+   body: {id: "chatcmpl-#{TASK_CALLS.size}", object: "chat.completion", model: model,
+          choices: [{index: 0, message: {role: "assistant", content: text}, finish_reason: "stop"}],
+          usage: {prompt_tokens: 200, completion_tokens: 50, total_tokens: 250}}.to_json}
 end
 
 PLAN = {tasks: [{id: "triage", description: "Sort this week's bug reports by severity",
@@ -55,9 +56,9 @@ PLAN = {tasks: [{id: "triage", description: "Sort this week's bug reports by sev
                  depends_on: [], needs: [], on_failure: "skip_dependents", capabilities: []}]}.to_json
 FORMAT = {format: "list", sections: ["Bugs"], length: "short"}.to_json
 
-WebMock.stub_request(:post, "https://api.openai.com/v1/responses").to_return do |request|
+WebMock.stub_request(:post, "https://api.openai.com/v1/chat/completions").to_return do |request|
   body = JSON.parse(request.body)
-  case body.dig("text", "format", "name")
+  case body.dig("response_format", "json_schema", "name")
   when "tasks" then reply(body["model"], PLAN) # the planner
   when "answer_format" then reply(body["model"], FORMAT)
   else
