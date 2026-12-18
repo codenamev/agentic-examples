@@ -10,6 +10,8 @@
 #   bundle exec ruby examples/ractor_shareability.rb
 #
 # Runs offline; verdicts come from Ractor itself, not from reading code.
+# Exits 0 once a deep-frozen copy has really crossed into a Ractor;
+# exits 1 (by exception) if it can't.
 
 require "bundler/setup"
 require "agentic"
@@ -76,15 +78,17 @@ end
 
 puts "THE RACTOR SHAREABILITY AUDIT (frozen is not the same promise)"
 puts
-puts format("  %-24s %-8s %-11s %s", "value", "frozen?", "shareable?", "after make_shareable")
+ROW = "  %-24s %-8s %-11s %s"
+puts format(ROW, "value", "frozen?", "shareable?", "after make_shareable")
 SUBJECTS.each do |name, value|
   frozen, shareable, after = verdict(value)
-  puts format("  %-24s %-8s %-11s %s", name, frozen, shareable, after)
+  puts format(ROW, name, frozen, shareable, after)
 end
 
 # --- the payoff: ship a shareable value to a real Ractor -------------------------
 schema = Ractor.make_shareable(spec.to_json_schema)
-answer = Ractor.new(schema) { |s| "checked #{s["properties"].size} properties in another Ractor" }.take
+ractor = Ractor.new(schema) { |s| "checked #{s["properties"].size} properties in another Ractor" }
+answer = ractor.respond_to?(:value) ? ractor.value : ractor.take # Ruby 4.0 removed Ractor#take
 
 puts
 puts "  proof of travel: #{answer}"

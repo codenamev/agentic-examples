@@ -80,7 +80,7 @@ def highlight(escaped_line)
     .gsub(/ (#.*)$/) { " <span class=\"c\">#{Regexp.last_match(1)}</span>" }
 end
 
-def page(title, body, depth: 0, description: "Runnable, self-verifying examples of plan-and-execute Ruby.", path: "")
+def page(title, body, depth: 0, description: "Runnable, self-verifying examples of agentic, self-assembling agents in Ruby.", path: "")
   prefix = "../" * depth
   <<~HTML
     <!doctype html>
@@ -293,7 +293,7 @@ orchestrator.add_task(render, survey_tasks, agent: ->(t) {
     HTML
   }.join
   index_body = <<~HTML
-    <h1>#{entries.size} runnable examples of plan-and-execute Ruby</h1>
+    <h1>#{entries.size} runnable, self-verifying examples of agentic</h1>
     <p class="sub">Every example runs offline, checks itself, and exits honestly - built across twenty rounds
     of persona-driven development on <a href="https://github.com/codenamev/agentic">agentic</a>.
     Each page shows a real captured run. <a href="contribute.html">Point your agent here to add one.</a></p>

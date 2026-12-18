@@ -48,6 +48,7 @@ not this file.
 | `coupling_cartographer.rb` | The Coupling Cartographer: which files lean on which? Every file is surveyed for the constants it DEFINES and the consta... |
 | `critical_path.rb` | The Critical Path: after a run, combine the graph topology with measured durations to find the chain of tasks that deter... |
 | `dead_letter_office.rb` | The Dead Letter Office: three days of journaled runs, every failure collected and triaged by what the errors said about ... |
+| `declared_graph.rb` | Declared Graph: a plan is only as good as the order it promises. Since agentic 0.3.0 the plan document itself carries th... |
 | `deploy_train.rb` | The Deploy Train: lint -> test -> build -> canary -> ship, where a red gate stops the train and everything behind it rep... |
 | `deprecation_shepherd.rb` | The Deprecation Shepherd: removing an API is easy; removing it WITHOUT breaking anyone is a data problem wearing an etiq... |
 | `discovery_testing.rb` | Discovery Testing: most people use test doubles to ISOLATE code that already exists. The better trick is using them to D... |
@@ -102,6 +103,7 @@ not this file.
 | `live_import_mapper.rb` | Live Import Mapper: bulk_import's sibling with the stub removed. The mechanical 80% of an import (batch, upsert, journal... |
 | `markov_bard.rb` | The Markov Bard: the smallest language model that can still embarrass you. Order-2 Markov chain, trained on a corpus of ... |
 | `mirror_plan.rb` | The Mirror Plan: every task ships its own inverse, so every plan has a REFLECTION - same graph with the arrows flipped, ... |
+| `model_receipts.rb` | Model Receipts: "what did that run cost, and who answered?" is a question for the record, not for memory. agentic (since... |
 | `money_discipline.rb` | Money Discipline: every money bug in production is the same three bugs - floats for currency, arithmetic before validati... |
 | `namespace_cartographer.rb` | The Namespace Cartographer: maps a gem's constant tree and audits every file against the constant Zeitwerk expects it to... |
 | `observer_effect.rb` | The Observer Effect: profilers are not free, and the strangest number in performance work is the one almost nobody measu... |
@@ -134,6 +136,7 @@ not this file.
 | `programming_with_nothing.rb` | Programming with Nothing: FizzBuzz built from lambdas and nothing else - no Integer, no Boolean, no if, no % - just Chur... |
 | `progress_channel.rb` | The Progress Channel: broadcasting plan progress to N subscribers is easy until one subscriber is slow - then your "real... |
 | `projection_agreement.rb` | The Projection Agreement Prover: relation rules now render twice - the validator enforces them in Ruby, and to_json_sche... |
+| `provider_parity.rb` | Provider Parity: a ticket triager should not care whose model reads the ticket. In agentic 0.4 an LlmClient call goes st... |
 | `queue_time_autoscaler.rb` | The Queue-Time Autoscaler: the Speedshop rule, closed-loop. Most autoscalers trigger on utilization, which is a lie with... |
 | `quota_keeper.rb` | The Quota Keeper: the same 20 requests through two different laws. A concurrency ceiling ("3 in flight") models connecti... |
 | `ractor_shareability.rb` | The Ractor Shareability Audit: `freeze` is a promise about one object; Ractor.shareable? is a promise about everything i... |
@@ -150,6 +153,7 @@ not this file.
 | `retry_budget.rb` | The Retry Budget: a retry storm is a self-inflicted DDoS - every job politely retrying 3x turns one outage into four. Re... |
 | `rule_prober.rb` | The Rule Prober: structured rules declare which fields they read - so now that claim can be AUDITED. For each rule, pert... |
 | `rule_shapes.rb` | Rule Shapes: the same policy - "express shipments need a customs code" - written three ways: a lambda, a structured chec... |
+| `runaway_tool_loop.rb` | Runaway Tool Loop: give a model a tool and it may never stop using it. The carrier API answers "still in transit", the m... |
 | `schedule_equivalence.rb` | Schedule Equivalence: a plan's declared meaning is its dependency graph - which implies a PROMISE nobody usually tests: ... |
 | `schema_advisor.rb` | The Schema Advisor: give it a schema and a query log, get back the advisories a careful DBA would write - each rule its ... |
 | `self_correcting_output.rb` | Self-Correcting Output: the pattern that makes LLM components shippable. The model's output is validated against the cap... |

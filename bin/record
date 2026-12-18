@@ -6,11 +6,24 @@
 #
 #   OPENAI_ACCESS_TOKEN=sk-... bin/record live_import_mapper
 #
+# agentic 0.4 talks to any provider RubyLLM supports. To record with
+# another one, give its key and name the provider and model:
+#
+#   ANTHROPIC_API_KEY=... AGENTIC_PROVIDER=anthropic \
+#     AGENTIC_MODEL=claude-sonnet-4-5 bin/record live_import_mapper
+#
+# Keys the live examples read: OPENAI_ACCESS_TOKEN or AGENTIC_API_TOKEN
+# (OpenAI), ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY,
+# MISTRAL_API_KEY, DEEPSEEK_API_KEY. AGENTIC_MODEL defaults to
+# gpt-4o-2024-08-06; leave AGENTIC_PROVIDER unset to let RubyLLM's model
+# registry pick it. Point AGENTIC_API_BASE_URL at a local
+# OpenAI-compatible endpoint (Ollama, etc.) to record a local model.
+#
 # Recording is the only step that needs credentials. The cassette lands
-# in examples/cassettes/<name>.yml with the token scrubbed; commit it,
-# and CI, the showcase, and contributors without keys all replay the
-# same real interaction deterministically. Point AGENTIC_API_BASE_URL
-# at a local endpoint (Ollama, etc.) to record against a local model.
+# in examples/cassettes/<name>.yml with every key scrubbed, next to
+# <name>.model.json (the provider and model, so replay builds the same
+# requests); commit both, and CI, the showcase, and contributors
+# without keys all replay the same real interaction deterministically.
 
 require "rbconfig"
 
@@ -21,9 +34,11 @@ path = File.join(ROOT, "examples", "#{name}.rb")
 abort("usage: bin/record <live_example_name>") if name.empty?
 abort("  no such example: #{path}") unless File.exist?(path)
 abort("  #{name} is not a live example (live examples are named live_*)") unless name.start_with?("live_")
-unless ENV["OPENAI_ACCESS_TOKEN"] || ENV["AGENTIC_API_TOKEN"] || ENV["AGENTIC_API_BASE_URL"]
-  abort("  recording needs credentials: set OPENAI_ACCESS_TOKEN (or AGENTIC_API_TOKEN,\n" \
-        "  or AGENTIC_API_BASE_URL for a local endpoint) and run me again")
+KEYS = %w[OPENAI_ACCESS_TOKEN AGENTIC_API_TOKEN AGENTIC_API_BASE_URL ANTHROPIC_API_KEY
+  GEMINI_API_KEY OPENROUTER_API_KEY MISTRAL_API_KEY DEEPSEEK_API_KEY].freeze
+unless KEYS.any? { |key| !ENV[key].to_s.empty? }
+  abort("  recording needs credentials: set one of #{KEYS.join(", ")}\n" \
+        "  (with AGENTIC_PROVIDER and AGENTIC_MODEL for a non-OpenAI model) and run me again")
 end
 
 cassette = File.join(ROOT, "examples", "cassettes", "#{name}.yml")
@@ -33,8 +48,9 @@ ok = system({"RECORD" => "1", "BUNDLE_GEMFILE" => File.join(ROOT, "Gemfile")},
   RbConfig.ruby, "-rbundler/setup", path)
 puts
 if ok && File.exist?(cassette)
-  puts "  recorded #{cassette.sub(ROOT + "/", "")} (#{File.size(cassette)} bytes, token scrubbed)."
-  puts "  eyeball it once for anything you wouldn't publish, then commit it."
+  puts "  recorded #{cassette.sub(ROOT + "/", "")} (#{File.size(cassette)} bytes, keys scrubbed)"
+  puts "  and #{cassette.sub(ROOT + "/", "").sub(/\.yml\z/, ".model.json")} (provider and model)."
+  puts "  eyeball the cassette once for anything you wouldn't publish, then commit both."
   puts "  every future run replays it - verify with: bin/contribute check #{name}"
 else
   puts "  recording did not complete - the run above says why. nothing was committed."

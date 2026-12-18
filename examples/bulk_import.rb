@@ -50,6 +50,10 @@ def read_rows(path)
   lines.map { |values| header.zip(values).to_h }
 end
 
+# The crash is an ordinary failure, not a credential problem: agentic
+# 0.3.0 pauses a plan (awaiting_human) on authentication errors.
+PowerCut = Class.new(StandardError)
+
 def run_import(sabotage_batch: nil)
   journal = Agentic::ExecutionJournal.new(path: JOURNAL_PATH)
   done = Agentic::ExecutionJournal.replay(path: JOURNAL_PATH).events
@@ -66,7 +70,7 @@ def run_import(sabotage_batch: nil)
     end
     task = Agentic::Task.new(description: "batch #{index}", agent_spec: {"name" => "importer", "instructions" => "w"})
     orchestrator.add_task(task, previous ? [previous] : [], agent: ->(_t) {
-      raise Agentic::Errors::LlmAuthenticationError, "power cut at batch #{index}" if index == sabotage_batch
+      raise PowerCut, "power cut at batch #{index}" if index == sabotage_batch
       db_upsert_batch(rows)
       journal.record(:batch_done, description: index.to_s, rows: rows.size)
       :imported
