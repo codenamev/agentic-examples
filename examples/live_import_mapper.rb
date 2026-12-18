@@ -69,10 +69,14 @@ VCR.configure do |c|
     i.request.headers.delete_if { |name, _| %w[authorization x-api-key x-goog-api-key].include?(name.downcase) }
     # response headers can name the account (organization, project, cookies)
     i.response.headers.select! { |name, _| name.casecmp?("content-type") }
+    # models quote key-shaped strings (Stripe's docs test key, say); keep
+    # none. Requests too: a later task's prompt carries earlier outputs, and
+    # replay rebuilds it from the redacted replies, so the bodies still match
+    [i.response, i.request].each { |part| part.body = part.body.gsub(/sk_(live|test)_[A-Za-z0-9]+/, "<REDACTED_KEY>") }
   end
-  # match on path, not full uri: a cassette recorded against a local model
-  # replays fine in CI, where the client points at the default endpoint
-  c.default_cassette_options = {match_requests_on: [:method, :path]}
+  # match on the whole request, body included: a prompt that changed since
+  # the recording fails replay instead of borrowing another task's answer
+  c.default_cassette_options = {match_requests_on: [:method, :uri, :body]}
 end
 
 # replay needs no credentials - every byte of HTTP comes from the cassette

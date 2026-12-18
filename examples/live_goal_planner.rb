@@ -65,11 +65,17 @@ VCR.configure do |c|
     i.request.headers.delete_if { |name, _| %w[authorization x-api-key x-goog-api-key].include?(name.downcase) }
     # response headers can name the account (organization, project, cookies)
     i.response.headers.select! { |name, _| name.casecmp?("content-type") }
+    # models quote key-shaped strings (Stripe's docs test key, say); keep
+    # none. Requests too: a later task's prompt carries earlier outputs, and
+    # replay rebuilds it from the redacted replies, so the bodies still match
+    [i.response, i.request].each { |part| part.body = part.body.gsub(/sk_(live|test)_[A-Za-z0-9]+/, "<REDACTED_KEY>") }
   end
-  # match on path, not full uri: a cassette recorded against a local model
-  # replays fine in CI, where the client points at the default endpoint
-  c.default_cassette_options = {match_requests_on: [:method, :path]}
+  # match on the whole request, body included: a prompt that changed since
+  # the recording fails replay instead of borrowing another task's answer
+  c.default_cassette_options = {match_requests_on: [:method, :uri, :body]}
+  c.after_http_request { |request, _response| SENT << request.body.to_s }
 end
+SENT = [] # every request body, recorded or replayed
 
 # replay needs no credentials - every byte of HTTP comes from the cassette
 Agentic.configure do |c|
@@ -103,11 +109,52 @@ VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
   puts
 
   # concurrency 1 so replay order matches recording order exactly
-  orchestrator = Agentic::PlanOrchestrator.new(concurrency_limit: 1, retry_policy: {max_retries: 0, retryable_errors: []})
-  tasks = plan.tasks.map { |defn| Agentic::Task.from_definition(defn) }
-  tasks.each_with_index { |t, i| orchestrator.add_task(t, i.zero? ? [] : [tasks[i - 1]]) }
+  clock = 0
+  started = {}
+  finished = {}
+  hooks = {
+    before_task_execution: ->(task_id:, task:) { started[task_id] = clock += 1 },
+    after_task_success: ->(task_id:, task:, result:, duration:) { finished[task_id] = clock += 1 },
+    after_task_failure: ->(task_id:, task:, failure:, duration:) { finished[task_id] = clock += 1 }
+  }
+  orchestrator = Agentic::PlanOrchestrator.new(concurrency_limit: 1,
+    retry_policy: {max_retries: 0, retryable_errors: []}, lifecycle_hooks: hooks)
+  # the planner's own graph, handed over the way `agentic execute --plan`
+  # does: depends_on becomes ordering, needs becomes named output wiring
+  graph_error = begin
+    plan.validate! && nil
+  rescue Agentic::ExecutionPlan::InvalidPlanError => e
+    e.message
+  end
+  by_id = {}
+  tasks = plan.tasks.map { |defn| Agentic::Task.from_definition(defn).tap { |t| by_id[defn.id] = t if defn.id } }
+  plan.tasks.zip(tasks).each do |defn, task|
+    needs = defn.needs.to_h { |name, id| [name.to_sym, by_id.fetch(id)] }
+    orchestrator.add_task(task, defn.depends_on.map { |id| by_id.fetch(id) },
+      needs: needs.empty? ? nil : needs, on_failure: defn.on_failure.to_sym)
+  end
   result = orchestrator.execute_plan(Agentic::DefaultAgentProvider.new(LLM))
+  edges = plan.tasks.zip(tasks).flat_map { |defn, task| defn.dependencies.map { |id| [by_id[id], task] } }
+  wired = plan.tasks.zip(tasks).flat_map do |defn, task|
+    defn.needs.map { |name, id| [task, name, by_id[id]] }
+  end
+  # the prompt text each request carried, to find a task's own request
+  strings = ->(node) {
+    case node
+    when Hash then node.values.flat_map(&strings)
+    when Array then node.flat_map(&strings)
+    else [node.to_s]
+    end
+  }
+  prompts = SENT.map { |body| strings.call(JSON.parse(body)).join("\n") }
+  sent_under_name = ->(task, name) {
+    prompts.any? { |p| p.include?(task.description) && p.include?("[Inputs From Earlier Tasks]") && p.include?(%("#{name}":)) }
+  }
 
+  puts "  its graph: #{edges.size} edges, #{wired.size} of them named inputs"
+  puts "    (the plan declares no needs, so no task reads a named input)" if wired.empty?
+  wired.each { |task, name, upstream| puts "    #{task.description[0, 40]} <- #{name} (from #{upstream.description[0, 30]})" }
+  puts
   puts "  then each task ran against a real agent (one LLM call apiece):"
   tasks.each do |t|
     line = t.output.to_s.gsub(/\s+/, " ").strip
@@ -120,9 +167,19 @@ VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
   failures << "an agent spec came back incomplete" unless plan.tasks.all? { |t| t.agent.name && t.agent.instructions }
   failures << "plan status: #{result.status}" unless result.status == :completed
   failures << "a task produced no output" unless tasks.all? { |t| !t.output.to_s.strip.empty? }
+  failures << "the planner's graph can't run: #{graph_error}" if graph_error
+  edges.each do |producer, consumer|
+    next if finished[producer.id] && started[consumer.id] && finished[producer.id] < started[consumer.id]
+    failures << "#{consumer.description[0, 30]} ran before #{producer.description[0, 30]} finished"
+  end
+  wired.each do |task, name, upstream|
+    failures << "#{name} did not arrive from its task" unless task.needs[name.to_sym] == upstream.output
+    failures << "#{name} never reached the model's prompt" unless sent_under_name.call(task, name)
+  end
 
   puts "  every line above came over the wire from a model: the plan, the"
   puts "  agent specs, and the outputs. the recording IS the proof - replay"
   puts "  it anywhere, keyless, and the same real run re-testifies."
+  puts "  failures: #{failures.empty? ? "none" : failures.join("; ")}"
   exit(failures.empty? ? 0 : 1)
 end
