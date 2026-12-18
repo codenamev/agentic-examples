@@ -42,7 +42,7 @@ Examples are certified against a specific Agentic version by ref:
 |-----|-----------------|----------|
 | `agentic-v0.2.0` | 0.2.0 | 144 |
 | `agentic-v0.4.0` | 0.4.0 | 181 |
-| `main` | 0.5 (main, unreleased, `02f78a4`) | 182 |
+| `main` | 0.5 (main, unreleased, `ebfec75`) | 182 |
 
 Check out the ref matching the Agentic you use. `main` tracks
 Agentic's `main`.
