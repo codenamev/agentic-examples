@@ -97,6 +97,7 @@ not this file.
 | `kanban_board.rb` | The Kanban Board: a plan rendered as the three columns everyone actually understands - To Do, Doing, Done - reprinted at... |
 | `kill_switch.rb` | The Kill Switch: feature flags answer "who should get this?"; kill switches answer a grimmer question - "how fast can a ... |
 | `knee_finder.rb` | The Knee Finder: runs the same plan at increasing concurrency limits, measures wall time and total queue-wait via the ta... |
+| `learning_loop.rb` | Learning Loop: the same goal, run three times, should not make the same mistake three times. agentic 0.5 assembles each ... |
 | `lightning_talks.rb` | The Lightning Talks: five speakers, five minutes each, one GONG. The lightning talk is conference culture's greatest API... |
 | `live_dashboard.rb` | The Live Dashboard: lifecycle hooks publish events onto an Async::Queue; a consumer task IN THE SAME REACTOR renders the... |
 | `live_goal_planner.rb` | Live Goal Planner: the step every offline example skips, run for real. You hand agentic a GOAL in plain language; TaskPl... |
