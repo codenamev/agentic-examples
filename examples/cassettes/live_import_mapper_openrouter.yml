@@ -1,0 +1,54 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"anthropic/claude-haiku-5.5","messages":[{"role":"developer","content":"You
+        are data steward\n\nInstructions: Map the given headers onto the canonical
+        schema {id, email, plan}. Repair obviously damaged rows (swapped fields, whitespace,
+        casing). plan must be exactly ''free'' or ''pro''; map unknown paid tiers
+        to ''pro''. List every repair you made, one short sentence each."},{"role":"user","content":"[System
+        Instructions]\nMap the given headers onto the canonical schema {id, email,
+        plan}. Repair obviously damaged rows (swapped fields, whitespace, casing).
+        plan must be exactly ''free'' or ''pro''; map unknown paid tiers to ''pro''.
+        List every repair you made, one short sentence each.\n\n[Task Description]\nNormalize
+        this CSV export into canonical import rows\n\n[Input Parameters]\n{\n  \"headers\":
+        [\n    \"Customer Ref\",\n    \"Full Name\",\n    \"E-Mail Addr\",\n    \"Tier\"\n  ],\n  \"rows\":
+        [\n    [\n      \"u1\",\n      \"Ada Lovelace\",\n      \"ada@example.com\",\n      \"pro\"\n    ],\n    [\n      \"u2\",\n      \"Grace
+        Hopper\",\n      \"grace@example.com\",\n      \"free\"\n    ],\n    [\n      \"u3\",\n      \"hopper2@example.com\",\n      \"Mary
+        Hopper\",\n      \"free\"\n    ],\n    [\n      \"u4\",\n      \"Jean Jennings\",\n      \"jean@example.com\",\n      \"Pro
+        \"\n    ],\n    [\n      \"u5\",\n      \"Kay Antonelli\",\n      \"kay@example.com\",\n      \"premium\"\n    ]\n  ]\n}\n\n[Output
+        Requirements]\nProvide your response as a structured JSON object that follows
+        the specified schema. Do not include any markdown formatting, code blocks,
+        or additional text - just the raw JSON.\n"}],"stream":false,"temperature":0.7,"response_format":{"type":"json_schema","json_schema":{"name":"canonical_rows","schema":{"type":"object","properties":{"rows":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"email":{"type":"string"},"plan":{"type":"string"}},"required":["id","email","plan"],"additionalProperties":false}},"repairs":{"type":"array","items":{"type":"string"}}},"required":["rows","repairs"],"additionalProperties":false},"strict":true}}}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Http-Referer:
+      - https://rubyllm.com
+      X-Openrouter-Title:
+      - RubyLLM
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n\n         \n{\"id\":\"gen-1797617245-ZQeDqubW3ibL7jv6unfj\",\"object\":\"chat.completion\",\"created\":1797617245,\"model\":\"anthropic/claude-haiku-5.5\",\"provider\":\"Azure\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"end_turn\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"rows\\\":[{\\\"id\\\":\\\"u1\\\",\\\"email\\\":\\\"ada@example.com\\\",\\\"plan\\\":\\\"pro\\\"},{\\\"id\\\":\\\"u2\\\",\\\"email\\\":\\\"grace@example.com\\\",\\\"plan\\\":\\\"free\\\"},{\\\"id\\\":\\\"u3\\\",\\\"email\\\":\\\"hopper2@example.com\\\",\\\"plan\\\":\\\"free\\\"},{\\\"id\\\":\\\"u4\\\",\\\"email\\\":\\\"jean@example.com\\\",\\\"plan\\\":\\\"pro\\\"},{\\\"id\\\":\\\"u5\\\",\\\"email\\\":\\\"kay@example.com\\\",\\\"plan\\\":\\\"pro\\\"}],\\\"repairs\\\":[\\\"Swapped
+        the name and email values in row u3 so the email field holds hopper2@example.com.\\\",\\\"Trimmed
+        trailing whitespace and lowercased the plan value 'Pro ' to 'pro' in row u4.\\\",\\\"Mapped
+        the unknown paid tier 'premium' to 'pro' in row u5.\\\",\\\"Dropped the 'Full
+        Name' column because it has no place in the canonical schema.\\\"]}\",\"refusal\":null,\"reasoning\":null,\"reasoning_details\":[{\"type\":\"reasoning.text\",\"signature\":\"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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8YXp1cmUvZ2xvYmFsIn0\",\"format\":\"anthropic-claude-v1\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":928,\"completion_tokens\":644,\"total_tokens\":1572,\"cost\":0.000410652,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0004148,\"upstream_inference_prompt_cost\":0.0000928,\"upstream_inference_completions_cost\":0.000322},\"completion_tokens_details\":{\"reasoning_tokens\":372,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Fri, 18 Dec 2026 18:07:29 GMT
+recorded_with: VCR 6.4.1

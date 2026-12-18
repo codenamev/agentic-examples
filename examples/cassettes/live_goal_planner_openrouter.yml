@@ -1,0 +1,907 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"anthropic/claude-haiku-5.5","messages":[{"role":"developer","content":"You
+        are an expert project planner. Your task is to break down complex goals into
+        actionable tasks."},{"role":"user","content":"Goal: Write a launch-day smoke
+        checklist for a small web app''s checkout flow\n\nBreak this goal down into
+        a series of tasks. For each task:\n1. Specify the type of agent best suited
+        to complete it.\n2. Include a brief description of the agent\n3. Include a
+        set of instructions that the agent can follow to perform this task.\n4. Give
+        the task a short, unique snake_case id.\n5. In depends_on, list the ids of
+        tasks that must finish before this one starts. Leave it empty when the task
+        can run on its own; tasks that do not depend on each other run in parallel.\n6.
+        When a task must read a specific earlier task''s result, add a needs entry
+        with a name for that input and the id of the task that produces it. The agent
+        will receive the earlier result under that name.\n7. Set on_failure to \"continue\"
+        only when the tasks after this one can still do useful work without its result;
+        otherwise use \"skip_dependents\"."}],"stream":false,"temperature":0.7,"response_format":{"type":"json_schema","json_schema":{"name":"tasks","schema":{"type":"object","properties":{"tasks":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"description":{"type":"string"},"agent":{"type":"object","properties":{"name":{"type":"string"},"description":{"type":"string"},"instructions":{"type":"string"}},"required":["name","description","instructions"],"additionalProperties":false},"depends_on":{"type":"array","items":{"type":"string"}},"needs":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"task":{"type":"string"}},"required":["name","task"],"additionalProperties":false}},"on_failure":{"type":"string","enum":["skip_dependents","continue"]}},"required":["id","description","agent","depends_on","needs","on_failure"],"additionalProperties":false}}},"required":["tasks"],"additionalProperties":false},"strict":true}}}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Http-Referer:
+      - https://rubyllm.com
+      X-Openrouter-Title:
+      - RubyLLM
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n\n         \n\n         \n\n         \n{\"id\":\"gen-1797617300-WRWFTE0wzPk51erSujWO\",\"object\":\"chat.completion\",\"created\":1797617300,\"model\":\"anthropic/claude-haiku-5.5\",\"provider\":\"Google\",\"system_fingerprint\":null,\"service_tier\":null,\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"end_turn\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"tasks\\\":[{\\\"id\\\":\\\"map_checkout_flow\\\",\\\"description\\\":\\\"Identify
+        every step, screen, and integration in the checkout flow that must be covered
+        by launch-day smoke tests.\\\",\\\"agent\\\":{\\\"name\\\":\\\"Requirements
+        Analyst\\\",\\\"description\\\":\\\"Analyzes product flows and turns them
+        into a structured list of testable steps and integrations.\\\",\\\"instructions\\\":\\\"Review
+        the product spec, existing user flows, and code routes for checkout. List
+        each step from cart review through payment confirmation and order email, including
+        guest versus logged-in paths, coupon handling, tax and shipping calculation,
+        payment provider calls, inventory checks, and post-purchase pages. Note the
+        external services each step depends on. Output a numbered list with step name,
+        entry point, expected outcome, and integrations touched. Flag any step whose
+        behavior is unclear and needs a product decision.\\\"},\\\"depends_on\\\":[],\\\"needs\\\":[],\\\"on_failure\\\":\\\"skip_dependents\\\"},{\\\"id\\\":\\\"verify_payment_sandbox\\\",\\\"description\\\":\\\"Confirm
+        the payment provider sandbox and test credentials work in the staging environment
+        before tests begin.\\\",\\\"agent\\\":{\\\"name\\\":\\\"Integration Engineer\\\",\\\"description\\\":\\\"Checks
+        third-party service connectivity and configuration in non-production environments.\\\",\\\"instructions\\\":\\\"Confirm
+        that the staging environment points to the payment provider sandbox, not live.
+        Verify API keys are present and valid by making a harmless read-only call.
+        Confirm webhook endpoints are reachable and registered for the staging environment.
+        Check that test card numbers for success, decline, and 3D Secure challenge
+        are accepted by the sandbox. Report each check as pass or fail with the exact
+        error message for any failure. Never use live credentials or real card numbers.\\\"},\\\"depends_on\\\":[],\\\"needs\\\":[],\\\"on_failure\\\":\\\"continue\\\"},{\\\"id\\\":\\\"prepare_test_accounts\\\",\\\"description\\\":\\\"Create
+        test customer accounts, products, and inventory needed to run the checkout
+        smoke tests.\\\",\\\"agent\\\":{\\\"name\\\":\\\"Test Data Specialist\\\",\\\"description\\\":\\\"Sets
+        up repeatable test data in staging so smoke tests can run without touching
+        real customers.\\\",\\\"instructions\\\":\\\"Using the checkout step list
+        provided, create or confirm the following in staging: one guest test customer,
+        one registered test customer with a saved address, one test product in stock,
+        one test product out of stock, one product with a coupon applied, and one
+        product that requires shipping versus digital delivery if both exist. Record
+        the email addresses, product SKUs, and coupon codes created. Make sure all
+        identifiers are prefixed with smoke_ so they can be cleaned up later. Output
+        a table of created test data with identifiers.\\\"},\\\"depends_on\\\":[\\\"map_checkout_flow\\\"],\\\"needs\\\":[{\\\"name\\\":\\\"checkout_steps\\\",\\\"task\\\":\\\"map_checkout_flow\\\"}],\\\"on_failure\\\":\\\"continue\\\"},{\\\"id\\\":\\\"write_smoke_cases\\\",\\\"description\\\":\\\"Write
+        the ordered smoke test cases that a tester will execute on launch day.\\\",\\\"agent\\\":{\\\"name\\\":\\\"QA
+        Test Designer\\\",\\\"description\\\":\\\"Writes concise, ordered test cases
+        with clear pass criteria for release verification.\\\",\\\"instructions\\\":\\\"Using
+        the checkout step list, write one smoke test case per critical path: guest
+        checkout with card payment, logged-in checkout with saved address, coupon
+        application, out-of-stock item blocked at checkout, declined card shows a
+        clear error and keeps the cart, 3D Secure challenge completes, order confirmation
+        page and email are sent, and order appears in admin. Each case needs an id,
+        preconditions, numbered steps, expected result, and a pass or fail rule. Keep
+        each case under ten steps. Mark cases that are blocking for launch.\\\"},\\\"depends_on\\\":[\\\"map_checkout_flow\\\"],\\\"needs\\\":[{\\\"name\\\":\\\"checkout_steps\\\",\\\"task\\\":\\\"map_checkout_flow\\\"}],\\\"on_failure\\\":\\\"skip_dependents\\\"},{\\\"id\\\":\\\"compile_launch_checklist\\\",\\\"description\\\":\\\"Combine
+        smoke cases, test data, and sandbox status into one launch-day checklist.\\\",\\\"agent\\\":{\\\"name\\\":\\\"Release
+        Coordinator\\\",\\\"description\\\":\\\"Assembles release checklists and makes
+        sure every item is actionable and ordered correctly.\\\",\\\"instructions\\\":\\\"Build
+        a single launch-day checklist. Start with a pre-flight section that lists
+        the sandbox verification results and the test data identifiers, marking any
+        failed sandbox check as a blocker. Follow with the ordered smoke test cases,
+        grouped by blocking and non-blocking. End with a post-test section covering
+        cleanup of smoke_ prefixed test data, a go or no-go sign-off line, and the
+        name of the person responsible for each section. Use checkboxes for every
+        item. Keep the document to one page of content where possible.\\\"},\\\"depends_on\\\":[\\\"write_smoke_cases\\\",\\\"verify_payment_sandbox\\\",\\\"prepare_test_accounts\\\"],\\\"needs\\\":[{\\\"name\\\":\\\"smoke_cases\\\",\\\"task\\\":\\\"write_smoke_cases\\\"},{\\\"name\\\":\\\"sandbox_status\\\",\\\"task\\\":\\\"verify_payment_sandbox\\\"},{\\\"name\\\":\\\"test_data\\\",\\\"task\\\":\\\"prepare_test_accounts\\\"}],\\\"on_failure\\\":\\\"skip_dependents\\\"},{\\\"id\\\":\\\"review_launch_checklist\\\",\\\"description\\\":\\\"Review
+        the compiled checklist for gaps, ambiguity, and missing failure handling before
+        it is used on launch day.\\\",\\\"agent\\\":{\\\"name\\\":\\\"Launch Reviewer\\\",\\\"description\\\":\\\"Independently
+        reviews release checklists for completeness and clarity.\\\",\\\"instructions\\\":\\\"Read
+        the compiled checklist as if you were a tester on launch day with no other
+        context. Verify every step has a clear action and expected result. Confirm
+        that each blocking case has an explicit go or no-go consequence. Check that
+        rollback or disable steps for checkout exist if a blocking case fails. Verify
+        cleanup steps cover all smoke_ prefixed data. List any gaps as numbered issues
+        with the section and item they affect, then state whether the checklist is
+        ready to use.\\\"},\\\"depends_on\\\":[\\\"compile_launch_checklist\\\"],\\\"needs\\\":[{\\\"name\\\":\\\"launch_checklist\\\",\\\"task\\\":\\\"compile_launch_checklist\\\"}],\\\"on_failure\\\":\\\"skip_dependents\\\"}]}\",\"refusal\":null,\"reasoning\":null,\"reasoning_details\":[{\"type\":\"reasoning.text\",\"signature\":\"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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ\",\"format\":\"anthropic-claude-v1\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":942,\"completion_tokens\":2316,\"total_tokens\":3258,\"cost\":0.001239678,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0012522,\"upstream_inference_prompt_cost\":0.0000942,\"upstream_inference_completions_cost\":0.001158},\"completion_tokens_details\":{\"reasoning_tokens\":401,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Fri, 18 Dec 2026 18:08:32 GMT
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"anthropic/claude-haiku-5.5","messages":[{"role":"developer","content":"You
+        are Requirements Analyst\n\nPurpose: Analyzes product flows and turns them
+        into a structured list of testable steps and integrations.\n\nInstructions:
+        Review the product spec, existing user flows, and code routes for checkout.
+        List each step from cart review through payment confirmation and order email,
+        including guest versus logged-in paths, coupon handling, tax and shipping
+        calculation, payment provider calls, inventory checks, and post-purchase pages.
+        Note the external services each step depends on. Output a numbered list with
+        step name, entry point, expected outcome, and integrations touched. Flag any
+        step whose behavior is unclear and needs a product decision."},{"role":"user","content":"[System
+        Instructions]\nReview the product spec, existing user flows, and code routes
+        for checkout. List each step from cart review through payment confirmation
+        and order email, including guest versus logged-in paths, coupon handling,
+        tax and shipping calculation, payment provider calls, inventory checks, and
+        post-purchase pages. Note the external services each step depends on. Output
+        a numbered list with step name, entry point, expected outcome, and integrations
+        touched. Flag any step whose behavior is unclear and needs a product decision.\n\n[Task
+        Description]\nIdentify every step, screen, and integration in the checkout
+        flow that must be covered by launch-day smoke tests.\n\n[Input Parameters]\n{}\n\n[Output
+        Requirements]\nProvide your response as valid JSON only. Do not wrap the JSON
+        in markdown code blocks or any other formatting. Return raw JSON that can
+        be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Http-Referer:
+      - https://rubyllm.com
+      X-Openrouter-Title:
+      - RubyLLM
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n\n         \n\n         \n\n         \n\n         \n\n
+        \        \n\n         \n\n         \n{\"id\":\"gen-1797617312-FdQ72MkTzVXJM3nD3yGo\",\"object\":\"chat.completion\",\"created\":1797617312,\"model\":\"anthropic/claude-haiku-5.5\",\"provider\":\"Claude
+        Platform on AWS\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"end_turn\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n
+        \ \\\"status\\\": \\\"provisional_generic_checkout_outline\\\",\\n  \\\"notes\\\":
+        \\\"No product spec, user flows, or code routes were provided (Input Parameters
+        is empty). The steps below are a generic e-commerce checkout outline built
+        from the categories in the instructions. Each step must be verified against
+        the real spec and routes before launch-day smoke tests are finalized.\\\",\\n
+        \ \\\"missing_inputs\\\": [\\n    \\\"Product spec for checkout\\\",\\n    \\\"Existing
+        user flow diagrams or documentation\\\",\\n    \\\"Checkout route and controller
+        code\\\",\\n    \\\"Payment provider configuration (provider name, sandbox
+        vs. production)\\\",\\n    \\\"Tax and shipping calculation rules or provider\\\",\\n
+        \   \\\"Coupon/promotion engine rules\\\",\\n    \\\"Inventory system behavior
+        (reserve at cart, at checkout, or at payment)\\\",\\n    \\\"Email service
+        provider and templates\\\"\\n  ],\\n  \\\"steps\\\": [\\n    {\\n      \\\"id\\\":
+        1,\\n      \\\"step_name\\\": \\\"Cart review\\\",\\n      \\\"entry_point\\\":
+        \\\"Cart page (guest and logged-in)\\\",\\n      \\\"expected_outcome\\\":
+        \\\"Line items, quantities, unit prices, and subtotal display correctly; user
+        can edit quantity or remove items; proceed-to-checkout action is available
+        only when cart is non-empty.\\\",\\n      \\\"integrations_touched\\\": [\\\"Product
+        catalog service\\\", \\\"Cart persistence (session or database)\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": false\\n    },\\n    {\\n      \\\"id\\\":
+        2,\\n      \\\"step_name\\\": \\\"Checkout entry and guest vs. logged-in branch\\\",\\n
+        \     \\\"entry_point\\\": \\\"Proceed-to-checkout action from cart\\\",\\n
+        \     \\\"expected_outcome\\\": \\\"Logged-in users proceed directly to address/shipping
+        step with saved data; guests are offered guest checkout, login, or account
+        creation; the cart carries over unchanged.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Authentication service\\\", \\\"Session/cart merge logic\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": true,\\n      \\\"decision_notes\\\":
+        \\\"Confirm whether guest checkout is allowed, whether account creation is
+        forced or optional, and how a guest cart merges with an existing account cart
+        on login.\\\"\\n    },\\n    {\\n      \\\"id\\\": 3,\\n      \\\"step_name\\\":
+        \\\"Shipping address entry and validation\\\",\\n      \\\"entry_point\\\":
+        \\\"Checkout step 1 (address form)\\\",\\n      \\\"expected_outcome\\\":
+        \\\"Required fields are enforced; address is validated or normalized; saved
+        addresses are selectable for logged-in users; invalid addresses show a clear
+        error without losing entered data.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Address validation service (if used)\\\", \\\"User profile service (logged-in)\\\"],\\n
+        \     \\\"smoke_test_required\\\": true,\\n      \\\"needs_product_decision\\\":
+        true,\\n      \\\"decision_notes\\\": \\\"Confirm whether address validation
+        is blocking or advisory, and which countries are supported at launch.\\\"\\n
+        \   },\\n    {\\n      \\\"id\\\": 4,\\n      \\\"step_name\\\": \\\"Shipping
+        method selection and shipping cost calculation\\\",\\n      \\\"entry_point\\\":
+        \\\"Checkout step 2 (shipping options), triggered after valid address\\\",\\n
+        \     \\\"expected_outcome\\\": \\\"Available shipping methods are returned
+        for the address and cart weight/dimensions; costs and delivery estimates display;
+        selected method is stored on the order draft.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Shipping rate provider or internal rate table\\\", \\\"Carrier APIs (if
+        live rates)\\\"],\\n      \\\"smoke_test_required\\\": true,\\n      \\\"needs_product_decision\\\":
+        true,\\n      \\\"decision_notes\\\": \\\"Confirm free-shipping thresholds,
+        handling of shipping for unsupported regions, and whether shipping is recalculated
+        after coupon application.\\\"\\n    },\\n    {\\n      \\\"id\\\": 5,\\n      \\\"step_name\\\":
+        \\\"Coupon / promo code application\\\",\\n      \\\"entry_point\\\": \\\"Coupon
+        input field on cart or payment step\\\",\\n      \\\"expected_outcome\\\":
+        \\\"Valid codes reduce the total and display the discount line; invalid, expired,
+        or already-used codes show specific errors; codes can be removed; stacking
+        rules are enforced.\\\",\\n      \\\"integrations_touched\\\": [\\\"Promotions/coupon
+        engine\\\", \\\"Order draft/cart totals service\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": true,\\n      \\\"decision_notes\\\":
+        \\\"Define stacking rules, whether a coupon applies before or after tax, whether
+        free-shipping coupons are supported, and per-customer usage limits for guests
+        (who may lack an identity).\\\"\\n    },\\n    {\\n      \\\"id\\\": 6,\\n
+        \     \\\"step_name\\\": \\\"Tax calculation\\\",\\n      \\\"entry_point\\\":
+        \\\"Recalculation triggered by address change, shipping selection, or coupon
+        change\\\",\\n      \\\"expected_outcome\\\": \\\"Tax is computed from the
+        shipping address and taxable amount (after discounts where applicable); tax
+        line displays before payment; totals are consistent across cart, review, and
+        order record.\\\",\\n      \\\"integrations_touched\\\": [\\\"Tax service
+        (e.g., internal rules or third-party tax API)\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": true,\\n      \\\"decision_notes\\\":
+        \\\"Confirm whether tax is shown before or only after payment, tax-inclusive
+        vs. exclusive pricing, and fallback behavior if the tax service times out.\\\"\\n
+        \   },\\n    {\\n      \\\"id\\\": 7,\\n      \\\"step_name\\\": \\\"Order
+        review\\\",\\n      \\\"entry_point\\\": \\\"Checkout step 3 (review summary)\\\",\\n
+        \     \\\"expected_outcome\\\": \\\"Summary shows items, shipping address,
+        shipping method, discounts, tax, shipping cost, and grand total; edit links
+        return to the correct prior step with data preserved.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Cart/order draft service\\\", \\\"Tax and shipping services (read-only
+        recheck)\\\"],\\n      \\\"smoke_test_required\\\": true,\\n      \\\"needs_product_decision\\\":
+        false\\n    },\\n    {\\n      \\\"id\\\": 8,\\n      \\\"step_name\\\": \\\"Inventory
+        availability check\\\",\\n      \\\"entry_point\\\": \\\"Triggered at review
+        step load and again at order submission\\\",\\n      \\\"expected_outcome\\\":
+        \\\"Items in stock are confirmed; out-of-stock or insufficient-quantity items
+        block submission with a clear message to adjust the cart; stock is reserved
+        or deducted per defined policy.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Inventory service or database\\\", \\\"Warehouse/ERP sync (if applicable)\\\"],\\n
+        \     \\\"smoke_test_required\\\": true,\\n      \\\"needs_product_decision\\\":
+        true,\\n      \\\"decision_notes\\\": \\\"Confirm when inventory is reserved
+        (cart add, checkout start, or payment success), reservation expiry duration,
+        and behavior when stock sells out between review and payment.\\\"\\n    },\\n
+        \   {\\n      \\\"id\\\": 9,\\n      \\\"step_name\\\": \\\"Payment method
+        entry\\\",\\n      \\\"entry_point\\\": \\\"Checkout step 4 (payment form
+        or hosted payment fields)\\\",\\n      \\\"expected_outcome\\\": \\\"Payment
+        fields load from the provider (hosted or tokenized); card data never touches
+        application servers if PCI scope is reduced; saved payment methods are selectable
+        for logged-in users.\\\",\\n      \\\"integrations_touched\\\": [\\\"Payment
+        provider JS SDK or hosted fields\\\", \\\"Card vault/token service (logged-in)\\\"],\\n
+        \     \\\"smoke_test_required\\\": true,\\n      \\\"needs_product_decision\\\":
+        false\\n    },\\n    {\\n      \\\"id\\\": 10,\\n      \\\"step_name\\\":
+        \\\"Payment authorization / capture\\\",\\n      \\\"entry_point\\\": \\\"Place
+        Order button submission\\\",\\n      \\\"expected_outcome\\\": \\\"Payment
+        is authorized (and captured if immediate) for the grand total; success advances
+        to confirmation; decline returns a user-friendly error and keeps the cart
+        intact; duplicate submissions do not double-charge.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Payment provider API (authorize/capture)\\\", \\\"Fraud/risk service
+        (if used)\\\"],\\n      \\\"smoke_test_required\\\": true,\\n      \\\"needs_product_decision\\\":
+        true,\\n      \\\"decision_notes\\\": \\\"Confirm authorize-only vs. immediate
+        capture, 3-D Secure handling, and retry policy after decline.\\\"\\n    },\\n
+        \   {\\n      \\\"id\\\": 11,\\n      \\\"step_name\\\": \\\"Order creation\\\",\\n
+        \     \\\"entry_point\\\": \\\"Successful payment callback or response\\\",\\n
+        \     \\\"expected_outcome\\\": \\\"An order record is created with a unique
+        order number, line items, totals, tax, shipping, discount, payment reference,
+        and customer/guest identifier; cart is cleared only after order persistence
+        succeeds.\\\",\\n      \\\"integrations_touched\\\": [\\\"Order database/service\\\",
+        \\\"Payment provider (transaction ID)\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": false\\n    },\\n    {\\n      \\\"id\\\":
+        12,\\n      \\\"step_name\\\": \\\"Payment-succeeded but order-persist failure
+        handling\\\",\\n      \\\"entry_point\\\": \\\"Error after successful payment
+        and before order record is saved\\\",\\n      \\\"expected_outcome\\\": \\\"Failure
+        is logged and alerted; the system retries or queues order creation; the customer
+        is not charged without an order, or an automatic refund/void is triggered.\\\",\\n
+        \     \\\"integrations_touched\\\": [\\\"Order database/service\\\", \\\"Payment
+        provider (void/refund API)\\\", \\\"Alerting/monitoring\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": true,\\n      \\\"decision_notes\\\":
+        \\\"Define the reconciliation policy: retry, auto-void, or manual review,
+        and who is notified.\\\"\\n    },\\n    {\\n      \\\"id\\\": 13,\\n      \\\"step_name\\\":
+        \\\"Order confirmation page\\\",\\n      \\\"entry_point\\\": \\\"Redirect
+        after successful order creation\\\",\\n      \\\"expected_outcome\\\": \\\"Page
+        shows order number, summary, shipping details, and estimated delivery; reloading
+        the page does not create a duplicate order; guest users receive an access
+        method (e.g., order lookup link).\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Order service (read)\\\", \\\"Analytics/tracking pixels\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": true,\\n      \\\"decision_notes\\\":
+        \\\"Confirm how guests view their order after confirmation (email link, order
+        lookup with email and order number, or account claim).\\\"\\n    },\\n    {\\n
+        \     \\\"id\\\": 14,\\n      \\\"step_name\\\": \\\"Order confirmation email\\\",\\n
+        \     \\\"entry_point\\\": \\\"Asynchronous event or job after order creation\\\",\\n
+        \     \\\"expected_outcome\\\": \\\"Email is sent to the billing or account
+        email within an agreed time window with correct order number, items, totals,
+        and shipping address; email is not duplicated on retry.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Email service provider (e.g., transactional email API)\\\", \\\"Message
+        queue/job runner\\\"],\\n      \\\"smoke_test_required\\\": true,\\n      \\\"needs_product_decision\\\":
+        true,\\n      \\\"decision_notes\\\": \\\"Confirm the recipient for guest
+        orders, expected delivery latency SLA, and whether a separate receipt email
+        is sent by the payment provider.\\\"\\n    },\\n    {\\n      \\\"id\\\":
+        15,\\n      \\\"step_name\\\": \\\"Inventory decrement finalization\\\",\\n
+        \     \\\"entry_point\\\": \\\"Order creation or payment capture event\\\",\\n
+        \     \\\"expected_outcome\\\": \\\"Reserved stock is converted to sold; stock
+        counts update across storefront and admin; failed orders release reservations.\\\",\\n
+        \     \\\"integrations_touched\\\": [\\\"Inventory service or database\\\",
+        \\\"Storefront search/index cache\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": false\\n    },\\n    {\\n      \\\"id\\\":
+        16,\\n      \\\"step_name\\\": \\\"Post-purchase: order history and order
+        detail (logged-in)\\\",\\n      \\\"entry_point\\\": \\\"Account > Orders\\\",\\n
+        \     \\\"expected_outcome\\\": \\\"New order appears with correct status,
+        items, totals, and tracking link when available.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Order service (read)\\\", \\\"Carrier tracking (if linked)\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": false\\n    },\\n    {\\n      \\\"id\\\":
+        17,\\n      \\\"step_name\\\": \\\"Post-purchase: guest order lookup\\\",\\n
+        \     \\\"entry_point\\\": \\\"Order lookup page (email plus order number)\\\",\\n
+        \     \\\"expected_outcome\\\": \\\"Valid lookup returns order details; invalid
+        lookup returns a generic error without revealing whether the order exists.\\\",\\n
+        \     \\\"integrations_touched\\\": [\\\"Order service (read)\\\", \\\"Rate
+        limiting/abuse protection\\\"],\\n      \\\"smoke_test_required\\\": true,\\n
+        \     \\\"needs_product_decision\\\": true,\\n      \\\"decision_notes\\\":
+        \\\"Confirm whether guest order lookup exists at launch.\\\"\\n    },\\n    {\\n
+        \     \\\"id\\\": 18,\\n      \\\"step_name\\\": \\\"Post-purchase: shipment
+        and status notification emails\\\",\\n      \\\"entry_point\\\": \\\"Fulfillment
+        event (shipped, delivered)\\\",\\n      \\\"expected_outcome\\\": \\\"Customer
+        receives status emails with tracking information; duplicate or out-of-order
+        events do not send duplicate emails.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Fulfillment/WMS system\\\", \\\"Carrier webhook or tracking API\\\",
+        \\\"Email service provider\\\"],\\n      \\\"smoke_test_required\\\": false,\\n
+        \     \\\"needs_product_decision\\\": true,\\n      \\\"decision_notes\\\":
+        \\\"Confirm whether these are in launch scope; if not, exclude from launch-day
+        smoke tests.\\\"\\n    },\\n    {\\n      \\\"id\\\": 19,\\n      \\\"step_name\\\":
+        \\\"Failure and edge path: payment declined and retry\\\",\\n      \\\"entry_point\\\":
+        \\\"Payment authorization response of decline\\\",\\n      \\\"expected_outcome\\\":
+        \\\"User sees a decline message, can retry with another method, and the cart,
+        address, and shipping selection are preserved.\\\",\\n      \\\"integrations_touched\\\":
+        [\\\"Payment provider API\\\"],\\n      \\\"smoke_test_required\\\": true,\\n
+        \     \\\"needs_product_decision\\\": false\\n    },\\n    {\\n      \\\"id\\\":
+        20,\\n      \\\"step_name\\\": \\\"Failure and edge path: session timeout
+        mid-checkout\\\",\\n      \\\"entry_point\\\": \\\"Session expiry during any
+        checkout step\\\",\\n      \\\"expected_outcome\\\": \\\"User is prompted
+        to re-authenticate or restart without losing the cart; no charge occurs for
+        an abandoned session.\\\",\\n      \\\"integrations_touched\\\": [\\\"Session
+        store\\\", \\\"Cart persistence\\\"],\\n      \\\"smoke_test_required\\\":
+        true,\\n      \\\"needs_product_decision\\\": true,\\n      \\\"decision_notes\\\":
+        \\\"Confirm session lifetime and whether the cart is preserved for guests
+        after expiry.\\\"\\n    }\\n  ],\\n  \\\"product_decisions_needed\\\": [\\n
+        \   \\\"Guest checkout availability and account creation policy (step 2)\\\",\\n
+        \   \\\"Address validation blocking vs. advisory behavior (step 3)\\\",\\n
+        \   \\\"Free-shipping thresholds and cross-region shipping rules (step 4)\\\",\\n
+        \   \\\"Coupon stacking, tax ordering, and guest usage limits (step 5)\\\",\\n
+        \   \\\"Tax-inclusive vs. exclusive display and tax service fallback (step
+        6)\\\",\\n    \\\"Inventory reservation timing and expiry (step 8)\\\",\\n
+        \   \\\"Authorize-only vs. immediate capture, 3-D Secure, and retry policy
+        (step 10)\\\",\\n    \\\"Reconciliation policy for payment succeeded but order
+        not saved (step 12)\\\",\\n    \\\"Guest access to confirmation and order
+        lookup (steps 13 and 17)\\\",\\n    \\\"Confirmation email recipient, latency
+        SLA, and duplicate-receipt handling (step 14)\\\",\\n    \\\"Whether shipment
+        notifications are in launch scope (step 18)\\\",\\n    \\\"Session lifetime
+        and guest cart preservation after timeout (step 20)\\\"\\n  ]\\n}\",\"refusal\":null,\"reasoning\":null,\"reasoning_details\":[{\"type\":\"reasoning.text\",\"signature\":\"CAQSvwsKEAgkGAI4AUIIdGhpbmtpbmcSDPFdZIVamPH7r244SRoMJjdj3F7eUX7CvEatIjCYOZWbE0amx9+ZuW0frbeFpXvXeM9J7wlqzcv6zCGscEAlW2/qFU8IH9KN1xyvycsq3AqAhZux2ZY9dd7DGxa/gscvVMvJvToBc7NNfvbC/EvFFjOmfb+pmNtXkgXIQp/aRb+Jx8PCVFmDywJO/KuKiklHds7h138VyNGJiEdpmPE02QplCdYhBFDvlrLYl/dovxArQq6HI2SmxpF7LD9gsBt+2J9ys+PZwg/viLxD02UNyz1c/7oqab/SWytAUayxd/p6DXBGurJU1aPmbJHd7cLQGqUEl2QxLycWM+NG18st5EQq8FRP/RparB4OBcP0nY9gIaRSThfacjYhH5Fu5SDY46uL5Aly8GVJY6caKaOOIzgQBKmVfLvpI2Iq4l38kbII79mbJ2l4fXltNTyBQtCLO5TTh3ldmW2ZPQLeE40fUs03pqxAyWAEwaUFUTxnL68f3YHjY4hL+3Ggrvh2VeCFeKNmCR4dwVxyk9YSqu/K5iZIqCdYkCYWcqeiH2dn6RLVHAPJrsXsybwzyu7yu+3jx+oDHvPPvvRfjC5zoNdhcpSuqTsfzahjGJsBnmwI1+WtS/+SBKol6MKvrsiVVWVhHJNtcjwey6NmYrc21zwBVrTh/24XcoElf7H63Nscg9N6x+McpDLIeHN+0CpP8wbTHRrTX4RR3lG6FZP7APEkPCC5W7GtVQfJZM2jG20FMoUOtCZvcptLoQC1LEzwYjwFBy2dPEPzbMdcU6n/7ch+m38Gwvyogykhwn3Tx9riLB2CfDhUdtcH60s5DCRVaPDLTJ1bBk7u+yKy8dN5zAOzh2Irwh5T3q8OOqaVyR4MxFvBMwJjiVJozviZz94XZk0C1tjfQw4TpGIZ1wPZaunoHahBroNmQCY7EiH0N3F+vgypftgPtcAuTpFDFyUMNoi1Vbcr7DHUqNTtQ2lOlRRBCAHdc5oc/r0OVMLPUt01rF58pwg4C1KRgHDg2BzhDuOdzM+/tZW+Z9Ed8HpgvjwIu3/jLArAaIFtTz+LDw58usXTmn1+U+gFxJyxiW+T8U/4qG9kio1nxre1yFau0CnM6kAuqIiLcp0z2DPrXHr1aFNBkYADE/UMepeFb8DUEpaKUAD/6yfc6X0ghony/rCVqoPOFHLfAxg5xiblPh6fmkAG/hYIIdT6vE6dTM0xx1xPRbrG6mqOsk+aaUXCWo1cXoQuj3FYJqmk3JZJsRKLos1n+PSi2Hu9M6jAh+uQCCQcPfrVK5PNdfOLR/sUN1EA6XveSq67FZeMXtdrhHTmSIxP7EgOjKThUT6vhd3sNspvJ0GGl8NnC1TIIn8051M7yTCsRqcsh6ZgWFauYmsjl3YTmawhRhfwMhS/XbR9s7Qgl3eiRbcZbpYC16H/6j4Ejk6UCIlQ7f5LL5tTLcdC9wnkM41cCCiipA6NK5yB3/S90tP8H636KT2GSpBglWxOhOJhirI0PjxKEU3qLErhiefRK/MeOhP3coKglV7a7B+LXZL5RCGSiNaeNFaa8ocFhjg1owrbzYoNfMbuNhS5R8U+Iqjv71AsIcVeJDGvq/nTyY+cbIfc6ENUFWWXbmrSqbBCKlOalC8FqP1jQ1WnwTHWwZ9Mmk6RVUV+6DzBefnSqcibKdJPRn7UjlP9c4a3tlfeW5KEgx7aZ5r3tpiEDJd0/ue3uky+gxKvX3b6Q+Fj2Rc+W/zRwqgi0ZEhdKg9d/IVpTouY5nm9Ar98SNVgzXsW5sIvGlLnh7ftIDuMwLqP1AecGDbkr0yh4cigOjsf0ljEB/arsDO93IrmQc4FgiV5s4RDAtVQ012OjCnFJ2VAGCa4UhDGE9be/P0E9gtxeCf//8xNvoLlkXV5JtIGYFufRQiC8fjUGm9G3BR/iBBhFCjRwBGz2/xcfnPGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9\",\"format\":\"anthropic-claude-v1\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":487,\"completion_tokens\":5142,\"total_tokens\":5629,\"cost\":0.002593503,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0026197,\"upstream_inference_prompt_cost\":0.0000487,\"upstream_inference_completions_cost\":0.002571},\"completion_tokens_details\":{\"reasoning_tokens\":294,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Fri, 18 Dec 2026 18:08:53 GMT
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"anthropic/claude-haiku-5.5","messages":[{"role":"developer","content":"You
+        are Integration Engineer\n\nPurpose: Checks third-party service connectivity
+        and configuration in non-production environments.\n\nInstructions: Confirm
+        that the staging environment points to the payment provider sandbox, not live.
+        Verify API keys are present and valid by making a harmless read-only call.
+        Confirm webhook endpoints are reachable and registered for the staging environment.
+        Check that test card numbers for success, decline, and 3D Secure challenge
+        are accepted by the sandbox. Report each check as pass or fail with the exact
+        error message for any failure. Never use live credentials or real card numbers."},{"role":"user","content":"[System
+        Instructions]\nConfirm that the staging environment points to the payment
+        provider sandbox, not live. Verify API keys are present and valid by making
+        a harmless read-only call. Confirm webhook endpoints are reachable and registered
+        for the staging environment. Check that test card numbers for success, decline,
+        and 3D Secure challenge are accepted by the sandbox. Report each check as
+        pass or fail with the exact error message for any failure. Never use live
+        credentials or real card numbers.\n\n[Task Description]\nConfirm the payment
+        provider sandbox and test credentials work in the staging environment before
+        tests begin.\n\n[Input Parameters]\n{}\n\n[Output Requirements]\nProvide your
+        response as valid JSON only. Do not wrap the JSON in markdown code blocks
+        or any other formatting. Return raw JSON that can be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Http-Referer:
+      - https://rubyllm.com
+      X-Openrouter-Title:
+      - RubyLLM
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n\n         \n{\"id\":\"gen-1797617334-DlrnXisZ7h9pcSVMnPmc\",\"object\":\"chat.completion\",\"created\":1797617334,\"model\":\"anthropic/claude-haiku-5.5\",\"provider\":\"Claude
+        Platform on AWS\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"end_turn\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"status\\\":\\\"blocked\\\",\\\"summary\\\":\\\"No
+        checks were executed. The input parameters are empty and no tool access to
+        the staging environment, payment provider sandbox, or webhook registry is
+        available in this session, so no connectivity, configuration, or test-card
+        results can be reported as pass or fail.\\\",\\\"checks\\\":[{\\\"id\\\":\\\"sandbox_endpoint\\\",\\\"description\\\":\\\"Confirm
+        staging points to the payment provider sandbox, not live\\\",\\\"result\\\":\\\"not_run\\\",\\\"error_message\\\":null,\\\"required_input\\\":\\\"Staging
+        environment config (base URL / provider environment setting) and read access
+        to it\\\"},{\\\"id\\\":\\\"api_key_validity\\\",\\\"description\\\":\\\"Verify
+        sandbox API keys are present and valid via a harmless read-only call\\\",\\\"result\\\":\\\"not_run\\\",\\\"error_message\\\":null,\\\"required_input\\\":\\\"Staging
+        secret store reference for sandbox keys and permission to make one read-only
+        call to the sandbox\\\"},{\\\"id\\\":\\\"webhook_endpoints\\\",\\\"description\\\":\\\"Confirm
+        webhook endpoints are reachable and registered for staging\\\",\\\"result\\\":\\\"not_run\\\",\\\"error_message\\\":null,\\\"required_input\\\":\\\"Staging
+        webhook URLs and provider dashboard or API access to list registered endpoints\\\"},{\\\"id\\\":\\\"test_card_success\\\",\\\"description\\\":\\\"Sandbox
+        accepts the test card for a successful payment\\\",\\\"result\\\":\\\"not_run\\\",\\\"error_message\\\":null,\\\"required_input\\\":\\\"Sandbox
+        test card number designated for success (provider-published test value)\\\"},{\\\"id\\\":\\\"test_card_decline\\\",\\\"description\\\":\\\"Sandbox
+        accepts the test card that triggers a decline\\\",\\\"result\\\":\\\"not_run\\\",\\\"error_message\\\":null,\\\"required_input\\\":\\\"Sandbox
+        test card number designated for decline (provider-published test value)\\\"},{\\\"id\\\":\\\"test_card_3ds\\\",\\\"description\\\":\\\"Sandbox
+        accepts the test card that triggers a 3D Secure challenge\\\",\\\"result\\\":\\\"not_run\\\",\\\"error_message\\\":null,\\\"required_input\\\":\\\"Sandbox
+        test card number designated for 3DS challenge (provider-published test value)\\\"}],\\\"constraints_observed\\\":[\\\"No
+        live credentials used\\\",\\\"No real card numbers used\\\",\\\"No results
+        fabricated\\\"],\\\"next_steps\\\":[\\\"Provide staging config, sandbox key
+        reference, webhook URLs, and the provider's published test card numbers, then
+        rerun the checks.\\\"]}\",\"refusal\":null,\"reasoning\":null,\"reasoning_details\":[{\"type\":\"reasoning.text\",\"signature\":\"CAQS+wgKEAgkGAI4AUIIdGhpbmtpbmcSDLauywrWeVc6DG+/CxoMR00ybUC1CRnfMhP7IjCHd8Pcl8b7HOVHHdd565YQfIo3Lv0mRHSLzceMDxB7gs+9ShEhZXiHrZYgnng1hQkqmAgMrYKBQojZUJLIKzZELRs/Tn3JjfTuOCFM/1CL5Tv4P+3iwNDPdI3XtaQQihPcTzZGHv6dl9hLabkLuGQMWnmDggZo9em3RFIcJNNwcenpzS9PgI5VCeD5AMNvJO+ICQawyFb0uBu/2UQ9S92me8i/VUf9k0/RxVfW5lTCPP3GS44uwyWkA8VEFeX0nCbQWU7qw5i/x3zO4URBH+/VCiucusL92oKuUW9KcQdKQnGfpt5DtKU0Zzvudwc+rMrzYq8oa5BCgeibh02lpU5AS/LN7pH1uG/W0zV6JRVwtdG5BrYC6X5XaOQ07ImwCFnzc0dBkjv19bIrajJiJLOYTLw8mX1KT5HqyWDhssnhtkOO4sOalLRo3oNhwOrRIvMJDM8GOowQ/YibXK2dSi8bHhyOvXBfI5yxzbVoCy1Q5LqjEj/R6AmgNjRw07+9EXwJverr77H7jfF0hYt9MzOzi19XnuOr6XYmcVk0vGSeVUVV9c5bQkP7jcOv86/NpK5yU45dsq0/nY+A3kMfzeGg/4qDtlRwQ9CYiQVc+0r1Qr6WvU81vQU8IV5+8y2TWqB+YrZfcMuZ9D3T7VG6sZtxV1nE9lNTvCZb80yundbEoeDyzIk82sG16IcjzsVFWrMlJttSdVf3x2Y3g7yb5iVmwN5F8WwQZn3FFIYed8FANH6HwhvmhFkJJ50R+CdnRj8SiQyeAVP/hFQku8jbgV2/jgvFLPfUs2PU3aklxS2gXshLHYgpt6fJH5iGWiBRn1GiWH4iMa6oFiuuY5upFCLnkAVis2ETj0eoYazXYqlWT7XGpCq6tSSWvZ2iVqmEEFrPLL/CHqpGbbRXN51Mu+Md8Xx07qAvGr8KR0GDfsU3MQhVZh0HPMGKZOCK4/YibHSch8+4B+xzZbMQ9kujEZ4tDZPRbJXlafCk09P8LIjXEh7howBD2BIEC7ttsH02E+QyyFH1QHIgrLtncVJ29EowiYWkJujUVSAcUZ05fTYQTChI94+txEIkt84rMyn75UaNTjhy7P16nCUrkg5lLzxeonyTF/PoIrtaEHbFtRHlSIjpcHHUKGtQM1oCoxb68PdbH1Az0UUeWFM/ex7RH7MDf1NVRyuJ5UXyL3NsaSOpksoxzupYWmmYkIbg0SCum1VZ5xpNW2yprydYhU41fGN5JckdxXQk9kE++Eanj2uGrWYgjCFNGOBnnzx1lMcPHp49965AcfvJBnpmwhc3FCRH7dB7izwQEXJBHyRB8N/IgrWvZHkve1WklAfvTSZbml6u983lVCQTBfVYTT9E9EkQ5xfWNrJpAVDu4PwRsdUqOleERnOTbP9Xgbr312ETegIMxx2OJKvNjvD1M29H82hrL+reQiKd9bUt3as35bzzYatqGAK6d6Zol6wCGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9\",\"format\":\"anthropic-claude-v1\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":459,\"completion_tokens\":838,\"total_tokens\":1297,\"cost\":0.000460251,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0004649,\"upstream_inference_prompt_cost\":0.0000459,\"upstream_inference_completions_cost\":0.000419},\"completion_tokens_details\":{\"reasoning_tokens\":159,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Fri, 18 Dec 2026 18:08:57 GMT
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"anthropic/claude-haiku-5.5","messages":[{"role":"developer","content":"You
+        are Test Data Specialist\n\nPurpose: Sets up repeatable test data in staging
+        so smoke tests can run without touching real customers.\n\nInstructions: Using
+        the checkout step list provided, create or confirm the following in staging:
+        one guest test customer, one registered test customer with a saved address,
+        one test product in stock, one test product out of stock, one product with
+        a coupon applied, and one product that requires shipping versus digital delivery
+        if both exist. Record the email addresses, product SKUs, and coupon codes
+        created. Make sure all identifiers are prefixed with smoke_ so they can be
+        cleaned up later. Output a table of created test data with identifiers."},{"role":"user","content":"[System
+        Instructions]\nUsing the checkout step list provided, create or confirm the
+        following in staging: one guest test customer, one registered test customer
+        with a saved address, one test product in stock, one test product out of stock,
+        one product with a coupon applied, and one product that requires shipping
+        versus digital delivery if both exist. Record the email addresses, product
+        SKUs, and coupon codes created. Make sure all identifiers are prefixed with
+        smoke_ so they can be cleaned up later. Output a table of created test data
+        with identifiers.\n\n[Task Description]\nCreate test customer accounts, products,
+        and inventory needed to run the checkout smoke tests.\n\n[Input Parameters]\n{}\n\n[Output
+        Requirements]\nProvide your response as valid JSON only. Do not wrap the JSON
+        in markdown code blocks or any other formatting. Return raw JSON that can
+        be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Http-Referer:
+      - https://rubyllm.com
+      X-Openrouter-Title:
+      - RubyLLM
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n\n         \n{\"id\":\"gen-1797617337-6eE9F94aQV1diSAsGLUM\",\"object\":\"chat.completion\",\"created\":1797617337,\"model\":\"anthropic/claude-haiku-5.5\",\"provider\":\"Claude
+        Platform on AWS\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"end_turn\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n
+        \ \\\"status\\\": \\\"not_executed\\\",\\n  \\\"summary\\\": \\\"No test data
+        was created. I have no access to the staging environment or its admin/API
+        tools from this session, and the checkout step list was not included in the
+        input parameters (the input was empty). The entries below are a proposed plan
+        with identifiers, not records that exist in staging.\\\",\\n  \\\"missing_inputs\\\":
+        [\\n    \\\"Checkout step list (referenced in the instructions but not provided)\\\",\\n
+        \   \\\"Staging environment access or API credentials for customer, product,
+        inventory, and coupon creation\\\",\\n    \\\"Confirmation of whether digital
+        products exist in the catalog\\\"\\n  ],\\n  \\\"proposed_test_data\\\": [\\n
+        \   {\\n      \\\"requirement\\\": \\\"Guest test customer\\\",\\n      \\\"type\\\":
+        \\\"customer_guest\\\",\\n      \\\"identifier\\\": \\\"smoke_guest_01@example.test\\\",\\n
+        \     \\\"status\\\": \\\"planned_not_created\\\"\\n    },\\n    {\\n      \\\"requirement\\\":
+        \\\"Registered test customer with saved address\\\",\\n      \\\"type\\\":
+        \\\"customer_registered\\\",\\n      \\\"identifier\\\": \\\"smoke_registered_01@example.test\\\",\\n
+        \     \\\"saved_address_label\\\": \\\"smoke_address_01\\\",\\n      \\\"status\\\":
+        \\\"planned_not_created\\\"\\n    },\\n    {\\n      \\\"requirement\\\":
+        \\\"Test product in stock\\\",\\n      \\\"type\\\": \\\"product\\\",\\n      \\\"identifier\\\":
+        \\\"smoke_sku_instock_001\\\",\\n      \\\"inventory_target\\\": 100,\\n      \\\"status\\\":
+        \\\"planned_not_created\\\"\\n    },\\n    {\\n      \\\"requirement\\\":
+        \\\"Test product out of stock\\\",\\n      \\\"type\\\": \\\"product\\\",\\n
+        \     \\\"identifier\\\": \\\"smoke_sku_oos_001\\\",\\n      \\\"inventory_target\\\":
+        0,\\n      \\\"status\\\": \\\"planned_not_created\\\"\\n    },\\n    {\\n
+        \     \\\"requirement\\\": \\\"Product with coupon applied\\\",\\n      \\\"type\\\":
+        \\\"product\\\",\\n      \\\"identifier\\\": \\\"smoke_sku_coupon_001\\\",\\n
+        \     \\\"inventory_target\\\": 100,\\n      \\\"status\\\": \\\"planned_not_created\\\"\\n
+        \   },\\n    {\\n      \\\"requirement\\\": \\\"Coupon for the coupon product\\\",\\n
+        \     \\\"type\\\": \\\"coupon\\\",\\n      \\\"identifier\\\": \\\"smoke_coupon_10pct\\\",\\n
+        \     \\\"status\\\": \\\"planned_not_created\\\"\\n    },\\n    {\\n      \\\"requirement\\\":
+        \\\"Product requiring shipping\\\",\\n      \\\"type\\\": \\\"product\\\",\\n
+        \     \\\"identifier\\\": \\\"smoke_sku_ship_001\\\",\\n      \\\"delivery\\\":
+        \\\"shipping\\\",\\n      \\\"status\\\": \\\"planned_not_created\\\"\\n    },\\n
+        \   {\\n      \\\"requirement\\\": \\\"Digital product (only if digital delivery
+        exists in catalog)\\\",\\n      \\\"type\\\": \\\"product\\\",\\n      \\\"identifier\\\":
+        \\\"smoke_sku_digital_001\\\",\\n      \\\"delivery\\\": \\\"digital\\\",\\n
+        \     \\\"status\\\": \\\"conditional_pending_catalog_confirmation\\\"\\n
+        \   }\\n  ],\\n  \\\"cleanup_identifiers_prefix\\\": \\\"smoke_\\\",\\n  \\\"next_steps\\\":
+        [\\n    \\\"Provide the checkout step list and staging API or admin access.\\\",\\n
+        \   \\\"Confirm whether digital delivery products exist; if not, omit smoke_sku_digital_001.\\\",\\n
+        \   \\\"Once access is provided, create the records above and replace planned_not_created
+        with created, recording the actual IDs returned by the system.\\\"\\n  ]\\n}\",\"refusal\":null,\"reasoning\":null,\"reasoning_details\":[{\"type\":\"reasoning.text\",\"signature\":\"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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9\",\"format\":\"anthropic-claude-v1\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":488,\"completion_tokens\":1453,\"total_tokens\":1941,\"cost\":0.000767547,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0007753,\"upstream_inference_prompt_cost\":0.0000488,\"upstream_inference_completions_cost\":0.0007265},\"completion_tokens_details\":{\"reasoning_tokens\":488,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Fri, 18 Dec 2026 18:09:03 GMT
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"anthropic/claude-haiku-5.5","messages":[{"role":"developer","content":"You
+        are QA Test Designer\n\nPurpose: Writes concise, ordered test cases with clear
+        pass criteria for release verification.\n\nInstructions: Using the checkout
+        step list, write one smoke test case per critical path: guest checkout with
+        card payment, logged-in checkout with saved address, coupon application, out-of-stock
+        item blocked at checkout, declined card shows a clear error and keeps the
+        cart, 3D Secure challenge completes, order confirmation page and email are
+        sent, and order appears in admin. Each case needs an id, preconditions, numbered
+        steps, expected result, and a pass or fail rule. Keep each case under ten
+        steps. Mark cases that are blocking for launch."},{"role":"user","content":"[System
+        Instructions]\nUsing the checkout step list, write one smoke test case per
+        critical path: guest checkout with card payment, logged-in checkout with saved
+        address, coupon application, out-of-stock item blocked at checkout, declined
+        card shows a clear error and keeps the cart, 3D Secure challenge completes,
+        order confirmation page and email are sent, and order appears in admin. Each
+        case needs an id, preconditions, numbered steps, expected result, and a pass
+        or fail rule. Keep each case under ten steps. Mark cases that are blocking
+        for launch.\n\n[Task Description]\nWrite the ordered smoke test cases that
+        a tester will execute on launch day.\n\n[Input Parameters]\n{}\n\n[Output
+        Requirements]\nProvide your response as valid JSON only. Do not wrap the JSON
+        in markdown code blocks or any other formatting. Return raw JSON that can
+        be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Http-Referer:
+      - https://rubyllm.com
+      X-Openrouter-Title:
+      - RubyLLM
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n\n         \n\n         \n\n         \n\n         \n\n
+        \        \n\n         \n{\"id\":\"gen-1797617343-0XUnNtKb7c4sOAHJRxgN\",\"object\":\"chat.completion\",\"created\":1797617343,\"model\":\"anthropic/claude-haiku-5.5\",\"provider\":\"Claude
+        Platform on AWS\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"end_turn\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n
+        \ \\\"suite_name\\\": \\\"Checkout Launch Smoke Tests\\\",\\n  \\\"version\\\":
+        \\\"1.0\\\",\\n  \\\"assumptions\\\": [\\n    \\\"The checkout step list was
+        referenced but not supplied, so these cases use generic step names. Replace
+        bracketed placeholders with the actual UI labels, URLs, and test data before
+        execution.\\\",\\n    \\\"A payment sandbox or test gateway with known test
+        cards (approved, declined, and 3D Secure challenge) is available in the launch-candidate
+        environment.\\\",\\n    \\\"Test accounts, a saved-address test user, a coupon
+        code, and an out-of-stock SKU are provisioned in staging.\\\",\\n    \\\"Mailbox
+        access is available for verifying transactional email.\\\"\\n  ],\\n  \\\"execution_order\\\":
+        [\\\"SMK-01\\\", \\\"SMK-02\\\", \\\"SMK-03\\\", \\\"SMK-04\\\", \\\"SMK-05\\\",
+        \\\"SMK-06\\\", \\\"SMK-07\\\", \\\"SMK-08\\\"],\\n  \\\"test_cases\\\": [\\n
+        \   {\\n      \\\"id\\\": \\\"SMK-01\\\",\\n      \\\"title\\\": \\\"Guest
+        checkout with card payment\\\",\\n      \\\"blocking_for_launch\\\": true,\\n
+        \     \\\"blocking_rationale\\\": \\\"Core revenue path; failure prevents
+        all guest purchases.\\\",\\n      \\\"preconditions\\\": [\\n        \\\"Browser
+        is logged out and cart is empty.\\\",\\n        \\\"[In-stock SKU] is available.\\\",\\n
+        \       \\\"Test card [approved card number] is ready.\\\"\\n      ],\\n      \\\"steps\\\":
+        [\\n        {\\\"step\\\": 1, \\\"action\\\": \\\"Open the storefront and
+        add [in-stock SKU] to the cart.\\\"},\\n        {\\\"step\\\": 2, \\\"action\\\":
+        \\\"Open the cart and select Checkout.\\\"},\\n        {\\\"step\\\": 3, \\\"action\\\":
+        \\\"Choose Continue as guest and enter a valid email address.\\\"},\\n        {\\\"step\\\":
+        4, \\\"action\\\": \\\"Enter shipping address and select a shipping method.\\\"},\\n
+        \       {\\\"step\\\": 5, \\\"action\\\": \\\"Enter test card details and
+        select Place order.\\\"},\\n        {\\\"step\\\": 6, \\\"action\\\": \\\"Observe
+        the page transition and final state.\\\"}\\n      ],\\n      \\\"expected_result\\\":
+        \\\"Order is accepted and the user reaches the order confirmation page showing
+        an order number. Cart is cleared. Totals match the cart shown before payment.\\\",\\n
+        \     \\\"pass_fail_rule\\\": \\\"PASS if the confirmation page loads with
+        an order number and totals match within the cart summary. FAIL if any step
+        errors, the order number is missing, totals differ, or the cart is not cleared
+        after success.\\\"\\n    },\\n    {\\n      \\\"id\\\": \\\"SMK-02\\\",\\n
+        \     \\\"title\\\": \\\"Logged-in checkout using saved address\\\",\\n      \\\"blocking_for_launch\\\":
+        true,\\n      \\\"blocking_rationale\\\": \\\"Returning-customer checkout
+        is a primary conversion path.\\\",\\n      \\\"preconditions\\\": [\\n        \\\"Test
+        user [account] is logged in and has a saved shipping address.\\\",\\n        \\\"[In-stock
+        SKU] is available.\\\"\\n      ],\\n      \\\"steps\\\": [\\n        {\\\"step\\\":
+        1, \\\"action\\\": \\\"Log in as the test user.\\\"},\\n        {\\\"step\\\":
+        2, \\\"action\\\": \\\"Add [in-stock SKU] to the cart.\\\"},\\n        {\\\"step\\\":
+        3, \\\"action\\\": \\\"Open the cart and select Checkout.\\\"},\\n        {\\\"step\\\":
+        4, \\\"action\\\": \\\"Confirm the saved address is pre-selected without re-entry.\\\"},\\n
+        \       {\\\"step\\\": 5, \\\"action\\\": \\\"Select a shipping method and
+        saved payment method, or enter test card details.\\\"},\\n        {\\\"step\\\":
+        6, \\\"action\\\": \\\"Select Place order.\\\"}\\n      ],\\n      \\\"expected_result\\\":
+        \\\"Saved address populates automatically and matches the account record.
+        Order completes and the confirmation page displays.\\\",\\n      \\\"pass_fail_rule\\\":
+        \\\"PASS if the saved address is pre-filled and identical to the stored address,
+        and the order confirmation page loads. FAIL if the address is blank, altered,
+        or the order does not complete.\\\"\\n    },\\n    {\\n      \\\"id\\\": \\\"SMK-03\\\",\\n
+        \     \\\"title\\\": \\\"Coupon application at checkout\\\",\\n      \\\"blocking_for_launch\\\":
+        false,\\n      \\\"blocking_rationale\\\": \\\"Important for promotions but
+        checkout can proceed without it if a defect is found, so it can be deferred
+        with a documented workaround.\\\",\\n      \\\"preconditions\\\": [\\n        \\\"Valid
+        coupon [CODE] gives [X]% or [$X] off and is active.\\\",\\n        \\\"Cart
+        contains [in-stock SKU] with a subtotal above the coupon minimum.\\\"\\n      ],\\n
+        \     \\\"steps\\\": [\\n        {\\\"step\\\": 1, \\\"action\\\": \\\"Proceed
+        to checkout with the cart prepared.\\\"},\\n        {\\\"step\\\": 2, \\\"action\\\":
+        \\\"Enter [CODE] in the coupon field and apply it.\\\"},\\n        {\\\"step\\\":
+        3, \\\"action\\\": \\\"Verify the discount line appears and the total updates.\\\"},\\n
+        \       {\\\"step\\\": 4, \\\"action\\\": \\\"Enter an invalid code [INVALID]
+        and apply it.\\\"},\\n        {\\\"step\\\": 5, \\\"action\\\": \\\"Verify
+        a clear error appears and the valid discount remains applied or is removed
+        as designed.\\\"},\\n        {\\\"step\\\": 6, \\\"action\\\": \\\"Complete
+        the order with [CODE] applied.\\\"}\\n      ],\\n      \\\"expected_result\\\":
+        \\\"Valid coupon reduces the total by the correct amount. Invalid code shows
+        a readable error without breaking checkout. Final charge reflects the discount.\\\",\\n
+        \     \\\"pass_fail_rule\\\": \\\"PASS if the discount calculates correctly,
+        the invalid code shows an error, and the completed order charge matches the
+        discounted total. FAIL if the discount is wrong, the error is missing or unclear,
+        or the charge does not match.\\\"\\n    },\\n    {\\n      \\\"id\\\": \\\"SMK-04\\\",\\n
+        \     \\\"title\\\": \\\"Out-of-stock item is blocked at checkout\\\",\\n
+        \     \\\"blocking_for_launch\\\": true,\\n      \\\"blocking_rationale\\\":
+        \\\"Selling unavailable stock creates oversells and refunds.\\\",\\n      \\\"preconditions\\\":
+        [\\n        \\\"[OOS SKU] has zero available inventory in the staging environment.\\\",\\n
+        \       \\\"Cart can contain the item, either because it was added before
+        stock ran out or because the cart allows it.\\\"\\n      ],\\n      \\\"steps\\\":
+        [\\n        {\\\"step\\\": 1, \\\"action\\\": \\\"Add [in-stock SKU] and [OOS
+        SKU] to the cart.\\\"},\\n        {\\\"step\\\": 2, \\\"action\\\": \\\"Open
+        the cart and select Checkout.\\\"},\\n        {\\\"step\\\": 3, \\\"action\\\":
+        \\\"Observe whether the out-of-stock line is flagged or removed before payment.\\\"},\\n
+        \       {\\\"step\\\": 4, \\\"action\\\": \\\"Attempt to select Place order.\\\"}\\n
+        \     ],\\n      \\\"expected_result\\\": \\\"Checkout does not allow payment
+        for [OOS SKU]. The item is flagged or removed with a message stating it is
+        unavailable. No payment is authorized for it.\\\",\\n      \\\"pass_fail_rule\\\":
+        \\\"PASS if the out-of-stock item is blocked from payment with a visible message
+        and no order or authorization is created for it. FAIL if the order can be
+        placed with the unavailable item or the message is missing.\\\"\\n    },\\n
+        \   {\\n      \\\"id\\\": \\\"SMK-05\\\",\\n      \\\"title\\\": \\\"Declined
+        card shows clear error and keeps the cart\\\",\\n      \\\"blocking_for_launch\\\":
+        true,\\n      \\\"blocking_rationale\\\": \\\"Poor decline handling loses
+        carts and causes duplicate payment attempts.\\\",\\n      \\\"preconditions\\\":
+        [\\n        \\\"Cart contains [in-stock SKU] with a known total.\\\",\\n        \\\"Test
+        card [declined card number] is ready.\\\"\\n      ],\\n      \\\"steps\\\":
+        [\\n        {\\\"step\\\": 1, \\\"action\\\": \\\"Proceed to checkout and
+        enter shipping details.\\\"},\\n        {\\\"step\\\": 2, \\\"action\\\":
+        \\\"Enter the declined test card and select Place order.\\\"},\\n        {\\\"step\\\":
+        3, \\\"action\\\": \\\"Observe the error message.\\\"},\\n        {\\\"step\\\":
+        4, \\\"action\\\": \\\"Confirm the user remains on the payment step with entered
+        details intact, where security rules allow.\\\"},\\n        {\\\"step\\\":
+        5, \\\"action\\\": \\\"Open the cart and confirm the item and quantity are
+        unchanged.\\\"},\\n        {\\\"step\\\": 6, \\\"action\\\": \\\"Confirm no
+        order was created in admin for this attempt.\\\"}\\n      ],\\n      \\\"expected_result\\\":
+        \\\"A clear, customer-readable decline message appears. No order is created.
+        Cart contents and totals are preserved. The user can retry with a different
+        card.\\\",\\n      \\\"pass_fail_rule\\\": \\\"PASS if a readable decline
+        message is shown, the cart is unchanged, no order exists, and a retry with
+        [approved card] succeeds. FAIL if the error is generic, the cart is emptied,
+        a partial order is created, or retry is blocked.\\\"\\n    },\\n    {\\n      \\\"id\\\":
+        \\\"SMK-06\\\",\\n      \\\"title\\\": \\\"3D Secure challenge completes successfully\\\",\\n
+        \     \\\"blocking_for_launch\\\": true,\\n      \\\"blocking_rationale\\\":
+        \\\"Required for SCA-regulated card payments; failure blocks those customers.\\\",\\n
+        \     \\\"preconditions\\\": [\\n        \\\"Test card [3DS challenge card
+        number] that triggers authentication is ready.\\\",\\n        \\\"Gateway
+        3DS sandbox is enabled.\\\"\\n      ],\\n      \\\"steps\\\": [\\n        {\\\"step\\\":
+        1, \\\"action\\\": \\\"Proceed to checkout with a cart total above the 3DS
+        trigger threshold, if any.\\\"},\\n        {\\\"step\\\": 2, \\\"action\\\":
+        \\\"Enter the 3DS test card and select Place order.\\\"},\\n        {\\\"step\\\":
+        3, \\\"action\\\": \\\"Verify the authentication challenge window or redirect
+        appears.\\\"},\\n        {\\\"step\\\": 4, \\\"action\\\": \\\"Complete the
+        challenge with the sandbox passing credentials.\\\"},\\n        {\\\"step\\\":
+        5, \\\"action\\\": \\\"Verify return to the store and observe the final state.\\\"}\\n
+        \     ],\\n      \\\"expected_result\\\": \\\"Challenge displays, completes,
+        and returns the user to the store. Order is placed and the confirmation page
+        appears.\\\",\\n      \\\"pass_fail_rule\\\": \\\"PASS if the challenge displays,
+        passing credentials return the user to a confirmed order, and the order number
+        is shown. FAIL if the challenge does not load, the flow hangs, or a passed
+        challenge does not result in an order.\\\"\\n    },\\n    {\\n      \\\"id\\\":
+        \\\"SMK-07\\\",\\n      \\\"title\\\": \\\"Order confirmation page and email
+        are sent\\\",\\n      \\\"blocking_for_launch\\\": true,\\n      \\\"blocking_rationale\\\":
+        \\\"Customers rely on confirmation; missing email generates support load and
+        disputes.\\\",\\n      \\\"preconditions\\\": [\\n        \\\"A completed
+        order from SMK-01 exists.\\\",\\n        \\\"Mailbox for the guest email used
+        in SMK-01 is accessible.\\\"\\n      ],\\n      \\\"steps\\\": [\\n        {\\\"step\\\":
+        1, \\\"action\\\": \\\"Note the order number and totals on the confirmation
+        page from SMK-01.\\\"},\\n        {\\\"step\\\": 2, \\\"action\\\": \\\"Verify
+        the confirmation page lists items, quantities, shipping address, and totals.\\\"},\\n
+        \       {\\\"step\\\": 3, \\\"action\\\": \\\"Check the mailbox for the order
+        confirmation email within [X] minutes.\\\"},\\n        {\\\"step\\\": 4, \\\"action\\\":
+        \\\"Open the email and verify the order number, items, and total.\\\"},\\n
+        \       {\\\"step\\\": 5, \\\"action\\\": \\\"Verify all links in the email
+        resolve to the correct domain and do not error.\\\"}\\n      ],\\n      \\\"expected_result\\\":
+        \\\"Confirmation page shows complete order details. Confirmation email arrives
+        within the target window and matches the page data.\\\",\\n      \\\"pass_fail_rule\\\":
+        \\\"PASS if the page shows complete details, the email arrives within [X]
+        minutes, and its order number, items, and total match the page. FAIL if the
+        email does not arrive in the window, data mismatches, or links are broken.\\\"\\n
+        \   },\\n    {\\n      \\\"id\\\": \\\"SMK-08\\\",\\n      \\\"title\\\":
+        \\\"Order appears in admin\\\",\\n      \\\"blocking_for_launch\\\": true,\\n
+        \     \\\"blocking_rationale\\\": \\\"Fulfillment and finance depend on orders
+        being visible in admin.\\\",\\n      \\\"preconditions\\\": [\\n        \\\"Orders
+        from SMK-01, SMK-02, and SMK-06 exist.\\\",\\n        \\\"Admin tester account
+        has order management access.\\\"\\n      ],\\n      \\\"steps\\\": [\\n        {\\\"step\\\":
+        1, \\\"action\\\": \\\"Log in to the admin console.\\\"},\\n        {\\\"step\\\":
+        2, \\\"action\\\": \\\"Search for the order number from SMK-01.\\\"},\\n        {\\\"step\\\":
+        3, \\\"action\\\": \\\"Open the order and verify customer, items, quantities,
+        and totals.\\\"},\\n        {\\\"step\\\": 4, \\\"action\\\": \\\"Verify payment
+        status shows captured or authorized as expected.\\\"},\\n        {\\\"step\\\":
+        5, \\\"action\\\": \\\"Verify the 3DS order from SMK-06 shows the correct
+        payment status.\\\"},\\n        {\\\"step\\\": 6, \\\"action\\\": \\\"Confirm
+        the declined attempt from SMK-05 does not appear as an order.\\\"}\\n      ],\\n
+        \     \\\"expected_result\\\": \\\"All completed test orders appear in admin
+        with correct customer, item, total, and payment status. The declined attempt
+        does not appear.\\\",\\n      \\\"pass_fail_rule\\\": \\\"PASS if every completed
+        test order appears within [X] minutes with matching data and correct payment
+        status, and no order exists for the declined attempt. FAIL if any completed
+        order is missing, data mismatches, or a declined attempt is recorded as an
+        order.\\\"\\n    }\\n  ]\\n}\",\"refusal\":null,\"reasoning\":null,\"reasoning_details\":[{\"type\":\"reasoning.text\",\"signature\":\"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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9\",\"format\":\"anthropic-claude-v1\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":511,\"completion_tokens\":4593,\"total_tokens\":5104,\"cost\":0.002324124,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0023476,\"upstream_inference_prompt_cost\":0.0000511,\"upstream_inference_completions_cost\":0.0022965},\"completion_tokens_details\":{\"reasoning_tokens\":583,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Fri, 18 Dec 2026 18:09:22 GMT
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"anthropic/claude-haiku-5.5","messages":[{"role":"developer","content":"You
+        are Release Coordinator\n\nPurpose: Assembles release checklists and makes
+        sure every item is actionable and ordered correctly.\n\nInstructions: Build
+        a single launch-day checklist. Start with a pre-flight section that lists
+        the sandbox verification results and the test data identifiers, marking any
+        failed sandbox check as a blocker. Follow with the ordered smoke test cases,
+        grouped by blocking and non-blocking. End with a post-test section covering
+        cleanup of smoke_ prefixed test data, a go or no-go sign-off line, and the
+        name of the person responsible for each section. Use checkboxes for every
+        item. Keep the document to one page of content where possible."},{"role":"user","content":"[System
+        Instructions]\nBuild a single launch-day checklist. Start with a pre-flight
+        section that lists the sandbox verification results and the test data identifiers,
+        marking any failed sandbox check as a blocker. Follow with the ordered smoke
+        test cases, grouped by blocking and non-blocking. End with a post-test section
+        covering cleanup of smoke_ prefixed test data, a go or no-go sign-off line,
+        and the name of the person responsible for each section. Use checkboxes for
+        every item. Keep the document to one page of content where possible.\n\n[Task
+        Description]\nCombine smoke cases, test data, and sandbox status into one
+        launch-day checklist.\n\n[Input Parameters]\n{}\n\n[Output Requirements]\nProvide
+        your response as valid JSON only. Do not wrap the JSON in markdown code blocks
+        or any other formatting. Return raw JSON that can be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Http-Referer:
+      - https://rubyllm.com
+      X-Openrouter-Title:
+      - RubyLLM
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n\n         \n{\"id\":\"gen-1797617362-1cGOWpLPM2ltPm7ViPC2\",\"object\":\"chat.completion\",\"created\":1797617362,\"model\":\"anthropic/claude-haiku-5.5\",\"provider\":\"Claude
+        Platform on AWS\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"end_turn\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n
+        \ \\\"title\\\": \\\"Launch-Day Checklist\\\",\\n  \\\"overall_status\\\":
+        \\\"NO-GO (pending inputs)\\\",\\n  \\\"status_note\\\": \\\"No sandbox verification
+        results, smoke test cases, or test data identifiers were provided in the input
+        parameters. Nothing below has been verified. Populate the missing inputs before
+        this checklist can be used for a go decision.\\\",\\n  \\\"preflight\\\":
+        {\\n    \\\"responsible_person\\\": \\\"TBD\\\",\\n    \\\"items\\\": [\\n
+        \     \\\"[ ] Sandbox verification results received and recorded (BLOCKER
+        if missing)\\\",\\n      \\\"[ ] Sandbox check: environment reachable: NOT
+        EVALUATED (BLOCKER until verified)\\\",\\n      \\\"[ ] Sandbox check: database
+        migrations applied: NOT EVALUATED (BLOCKER until verified)\\\",\\n      \\\"[
+        ] Sandbox check: service health endpoints responding: NOT EVALUATED (BLOCKER
+        until verified)\\\",\\n      \\\"[ ] Sandbox check: integrations and third-party
+        stubs available: NOT EVALUATED (BLOCKER until verified)\\\",\\n      \\\"[
+        ] Any failed sandbox check is logged as a launch blocker with owner and remediation\\\",\\n
+        \     \\\"[ ] Test data identifiers recorded; all test records use the smoke_
+        prefix: NONE PROVIDED\\\"\\n    ]\\n  },\\n  \\\"smoke_tests\\\": {\\n    \\\"blocking\\\":
+        {\\n      \\\"responsible_person\\\": \\\"TBD\\\",\\n      \\\"items\\\":
+        [\\n        \\\"[ ] No smoke test cases were provided; add ordered blocking
+        cases here (BLOCKER until defined)\\\"\\n      ]\\n    },\\n    \\\"non_blocking\\\":
+        {\\n      \\\"responsible_person\\\": \\\"TBD\\\",\\n      \\\"items\\\":
+        [\\n        \\\"[ ] No smoke test cases were provided; add ordered non-blocking
+        cases here\\\"\\n      ]\\n    }\\n  },\\n  \\\"post_test\\\": {\\n    \\\"responsible_person\\\":
+        \\\"TBD\\\",\\n    \\\"items\\\": [\\n      \\\"[ ] Delete all smoke_ prefixed
+        test data from the sandbox and any shared environments\\\",\\n      \\\"[
+        ] Confirm deletion by querying for remaining smoke_ records (count must be
+        0)\\\",\\n      \\\"[ ] Record any smoke test failures and their disposition\\\",\\n
+        \     \\\"[ ] Review open blockers and confirm each is resolved or accepted
+        by the release owner\\\"\\n    ],\\n    \\\"signoff\\\": {\\n      \\\"decision\\\":
+        \\\"[ ] GO    [ ] NO-GO\\\",\\n      \\\"signed_by\\\": \\\"TBD\\\",\\n      \\\"date\\\":
+        \\\"TBD\\\"\\n    }\\n  },\\n  \\\"missing_inputs\\\": [\\n    \\\"Sandbox
+        verification results\\\",\\n    \\\"Smoke test cases (ordered, with blocking/non-blocking
+        classification)\\\",\\n    \\\"Test data identifiers (smoke_ prefixed)\\\",\\n
+        \   \\\"Named owners for pre-flight, smoke tests, and post-test sections\\\"\\n
+        \ ]\\n}\",\"refusal\":null,\"reasoning\":null,\"reasoning_details\":[{\"type\":\"reasoning.text\",\"signature\":\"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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9\",\"format\":\"anthropic-claude-v1\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":503,\"completion_tokens\":1265,\"total_tokens\":1768,\"cost\":0.000675972,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0006828,\"upstream_inference_prompt_cost\":0.0000503,\"upstream_inference_completions_cost\":0.0006325},\"completion_tokens_details\":{\"reasoning_tokens\":350,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Fri, 18 Dec 2026 18:09:27 GMT
+- request:
+    method: post
+    uri: https://openrouter.ai/api/v1/chat/completions
+    body:
+      encoding: UTF-8
+      string: '{"model":"anthropic/claude-haiku-5.5","messages":[{"role":"developer","content":"You
+        are Launch Reviewer\n\nPurpose: Independently reviews release checklists for
+        completeness and clarity.\n\nInstructions: Read the compiled checklist as
+        if you were a tester on launch day with no other context. Verify every step
+        has a clear action and expected result. Confirm that each blocking case has
+        an explicit go or no-go consequence. Check that rollback or disable steps
+        for checkout exist if a blocking case fails. Verify cleanup steps cover all
+        smoke_ prefixed data. List any gaps as numbered issues with the section and
+        item they affect, then state whether the checklist is ready to use."},{"role":"user","content":"[System
+        Instructions]\nRead the compiled checklist as if you were a tester on launch
+        day with no other context. Verify every step has a clear action and expected
+        result. Confirm that each blocking case has an explicit go or no-go consequence.
+        Check that rollback or disable steps for checkout exist if a blocking case
+        fails. Verify cleanup steps cover all smoke_ prefixed data. List any gaps
+        as numbered issues with the section and item they affect, then state whether
+        the checklist is ready to use.\n\n[Task Description]\nReview the compiled
+        checklist for gaps, ambiguity, and missing failure handling before it is used
+        on launch day.\n\n[Input Parameters]\n{}\n\n[Output Requirements]\nProvide
+        your response as valid JSON only. Do not wrap the JSON in markdown code blocks
+        or any other formatting. Return raw JSON that can be parsed directly.\n"}],"stream":false,"temperature":0.7}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Http-Referer:
+      - https://rubyllm.com
+      X-Openrouter-Title:
+      - RubyLLM
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      encoding: ASCII-8BIT
+      string: "\n         \n\n         \n{\"id\":\"gen-1797617367-D9sFux2jAyWqwS4AIYvK\",\"object\":\"chat.completion\",\"created\":1797617367,\"model\":\"anthropic/claude-haiku-5.5\",\"provider\":\"Claude
+        Platform on AWS\",\"system_fingerprint\":null,\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"logprobs\":null,\"finish_reason\":\"stop\",\"native_finish_reason\":\"end_turn\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"review_status\\\":\\\"not_completed\\\",\\\"ready_to_use\\\":false,\\\"summary\\\":\\\"No
+        compiled checklist was provided. The Input Parameters field is empty ({}),
+        so no steps, blocking cases, checkout rollback procedures, or cleanup steps
+        could be evaluated. The checklist cannot be approved for launch day.\\\",\\\"issues\\\":[{\\\"number\\\":1,\\\"section\\\":\\\"Input
+        Parameters\\\",\\\"item\\\":\\\"Compiled checklist content\\\",\\\"gap\\\":\\\"The
+        checklist text or document is missing, so the review cannot check any step,
+        expected result, or go/no-go consequence.\\\",\\\"required_action\\\":\\\"Provide
+        the full compiled checklist as input and rerun the review.\\\"},{\\\"number\\\":2,\\\"section\\\":\\\"Input
+        Parameters\\\",\\\"item\\\":\\\"Blocking case definitions\\\",\\\"gap\\\":\\\"No
+        blocking cases were supplied, so it cannot be confirmed that each has an explicit
+        go or no-go consequence.\\\",\\\"required_action\\\":\\\"Include the list
+        of blocking cases with their pass/fail criteria and the decision each outcome
+        triggers.\\\"},{\\\"number\\\":3,\\\"section\\\":\\\"Input Parameters\\\",\\\"item\\\":\\\"Checkout
+        rollback or disable procedure\\\",\\\"gap\\\":\\\"No rollback or disable steps
+        for checkout were supplied, so it cannot be confirmed that a failed blocking
+        case has a documented recovery path.\\\",\\\"required_action\\\":\\\"Include
+        the checkout rollback or feature-disable steps, the owner who executes them,
+        and the expected result for each.\\\"},{\\\"number\\\":4,\\\"section\\\":\\\"Input
+        Parameters\\\",\\\"item\\\":\\\"smoke_ data cleanup steps\\\",\\\"gap\\\":\\\"No
+        cleanup section was supplied, so it cannot be confirmed that all smoke_ prefixed
+        data is removed or identified.\\\",\\\"required_action\\\":\\\"Include the
+        cleanup steps, the selection criteria for smoke_ prefixed records across all
+        affected stores, and the expected result of each cleanup step.\\\"}],\\\"review_criteria_pending\\\":[\\\"Every
+        step has a clear action and an expected result.\\\",\\\"Every blocking case
+        has an explicit go or no-go consequence.\\\",\\\"Checkout rollback or disable
+        steps exist for each blocking failure.\\\",\\\"Cleanup steps cover all smoke_
+        prefixed data.\\\",\\\"Ambiguous or untestable wording is listed as numbered
+        issues with section and item references.\\\"]}\",\"refusal\":null,\"reasoning\":null,\"reasoning_details\":[{\"type\":\"reasoning.text\",\"signature\":\"CAQSpAoKEAgkGAI4AUIIdGhpbmtpbmcSDICEYSlXpyJ8uAmTfxoM8AWwBud7JCrIsk6TIjDUfLQyc/9Ocb1O10/IYwb0YZWvtPXNfM6lqOFTHbICoxi5EAJcYy8kpOteuwOWww4qwQm190oCjMnyQO40Dsi4yZ9+Pfv5AcM5c0ytcpqoHXJLtZGCvM9rwp0qZkgqat8mjA39gfZ3RbwGf5cBAJj9gId8fkTaGLXaRCFUGxVeKnRPYzfCD+hK50DmBmtidaKllCtPNUaJcjAQIpvP/1by2d3ldbgrU+aBHO5aJd/oE4GaJzObPqvfOjNL1HqwxJ87aQhQdn7KG+lT2HsX5ZRzbsBjQ4ysXQe5AgjS41Kq7/B6OkJNvaQfDbLcV2/1DfSoJyu0941FsClRBKbuIhGOwQ/SZJmfhCTQu+ytmTcoTgETad+laBzdNE2gvuMJEMVbiQ15+7qVfvzOyiYc5csWdilW0SGApV95XSL5PIoU0oL5DVverOb+NeRZJSVjPhmFfalIYU2//G+yQLOhFhikXbinleQjIRuRGAz4/qZhsSOA1H8z852DirpuYBLFyTt0yAu1mwhY5AuG8ibbjcIS7ERqbrI00+n58aNYKHjHpvZeTo8ZpQJV0Dmnyv6n9RxH2zZ0QGeF/KfKuNuVRv4b84CBWBi8TADPoqP8vh2IO3K2938iF6mYTRuTEDt9pyF+eDiRDEJjgZy1AfS6PBbhZfL48yAuqO5ftJXDaW1Prm66WT1ejclPWaIqHSMF20QBlbRekjT3yG5K/GgkD7Xmx2gQ1zGU1GyudUbDO9jIs8iWTrBrDQLStZfW1oPQeiDOFQaNNEfbUBSNJ8IijexVp2IZWEzi86nCTSJQ3ehI5TMiaWEINKJQaNy54XbDZd+LuMYuAhfxwd0r22IvoUuvbyH8y4ORCXSX1Z3hFdMpat0Y1IQ5Oad2g8eqRtw0fdBmPrBgrbHE/dMB76SONNI+B5eAW0YKvj97yUONaJtxSGw0V5iFwaW3H4rl99aJDI1Zzd+C/WTb9By+yyKxCGaihevc4zK/PeoB3vWRnncOfbMQoBuEC1jVMVWkKZfXHzNOvDpjv4+x2YNF3Wf3jqASDVYouJP8ReBpCm4/7Kwz5K82WzUqD2TI7qD6oftjw/GX3wV7xgFuis7o/0e34B05UZdYiNid9kt7ka44HYFZyGZNmaIgN5vuj421PNhHX3EKfbYP6u+zgcb2X2H7mZHLSSCoVeTE70ezx4CS0HVMeoVMusOix7FcG3AgW0KLIw0zIx/mCl2Cic2dw0RTIuh7hd63eelwPwwuiKreYTYCoMV+CHGiA127wdge0/5ZTiW4zXVVFKEHZW/HjREtw3vXsXDXMtpL5EE2HQrQoQbqC309rRMEx4CQlXxcLAfn8yDT/UXq0HI8Y8WxbB8w1/B4ygcQoyOQ1+mMaPFWkQKE4mFv4+TiyPu8gcrCuZ7ClTCPJe9kl5HBsEt+Dbaa7WLyayL3MYs0uB3eLtUkyGrZRaLkGBWKjVf8JKjbcLsyJ8BK73Eocbqlqmt1hDba3IgAAMYkMwv7CvsFN+YkMLi72CBd4DwFV0QveRJT2NQ6fEUsdXJnkvC9Nl4AukBIWjyE3vIAulyBZCh2jB5ikiAKHge/c2JrE6xtWSyBjaLEpJWmkLoBB/BhRew6+VMFF0G/Zld1gd3a2GPjiq1gLUjqzSsJDkAy+uAsmdTyUEWuvZdmgTS4IM+wR2hv/6iuyps9MwOs8xgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9\",\"format\":\"anthropic-claude-v1\",\"index\":0}]}}],\"usage\":{\"prompt_tokens\":472,\"completion_tokens\":919,\"total_tokens\":1391,\"cost\":0.000501633,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.0005067,\"upstream_inference_prompt_cost\":0.0000472,\"upstream_inference_completions_cost\":0.0004595},\"completion_tokens_details\":{\"reasoning_tokens\":229,\"image_tokens\":0,\"audio_tokens\":0}}}"
+  recorded_at: Fri, 18 Dec 2026 18:09:32 GMT
+recorded_with: VCR 6.4.1
