@@ -25,8 +25,15 @@ Agentic.logger.level = :fatal
 NAME = File.basename(__FILE__, ".rb")
 CASSETTES = File.expand_path("cassettes", __dir__)
 RECORDING = ENV["RECORD"] == "1"
+# LIVE_CASSETTE=openrouter picks a second recording (<name>_openrouter.yml);
+# without it, replay uses <name>.yml, or else the first variant there is
+VARIANT = ENV["LIVE_CASSETTE"].to_s
+CASSETTE = if !VARIANT.empty? then "#{NAME}_#{VARIANT}"
+elsif RECORDING || File.exist?(File.join(CASSETTES, "#{NAME}.yml")) then NAME
+else Dir[File.join(CASSETTES, "#{NAME}_*.yml")].min.then { |f| f ? File.basename(f, ".yml") : NAME }
+end
 
-unless RECORDING || File.exist?(File.join(CASSETTES, "#{NAME}.yml"))
+unless RECORDING || File.exist?(File.join(CASSETTES, "#{CASSETTE}.yml"))
   puts "LIVE GOAL PLANNER - not yet recorded"
   puts
   puts "  this example drives real LLM calls through the full stack:"
@@ -40,7 +47,7 @@ end
 
 # Any provider RubyLLM supports can record (AGENTIC_PROVIDER/AGENTIC_MODEL);
 # the choice is kept next to the cassette so replay builds the same requests
-CHOICE_PATH = File.join(CASSETTES, "#{NAME}.model.json")
+CHOICE_PATH = File.join(CASSETTES, "#{CASSETTE}.model.json")
 CHOICE = if RECORDING
   {"provider" => ENV["AGENTIC_PROVIDER"], "model" => ENV.fetch("AGENTIC_MODEL", "gpt-4o-2024-08-06")}
 else
@@ -56,6 +63,8 @@ VCR.configure do |c|
   PROVIDER_KEYS.each { |env| c.filter_sensitive_data("<LLM_TOKEN>") { ENV[env] } if ENV[env] }
   c.before_record do |i|
     i.request.headers.delete_if { |name, _| %w[authorization x-api-key x-goog-api-key].include?(name.downcase) }
+    # response headers can name the account (organization, project, cookies)
+    i.response.headers.select! { |name, _| name.casecmp?("content-type") }
   end
   # match on path, not full uri: a cassette recorded against a local model
   # replays fine in CI, where the client points at the default endpoint
@@ -76,7 +85,7 @@ File.write(CHOICE_PATH, JSON.pretty_generate(CHOICE.compact) + "\n") if RECORDIN
 
 GOAL = "Write a launch-day smoke checklist for a small web app's checkout flow"
 
-VCR.use_cassette(NAME, record: RECORDING ? :all : :none) do
+VCR.use_cassette(CASSETTE, record: RECORDING ? :all : :none) do
   puts "LIVE GOAL PLANNER (goal -> plan -> agents -> results, no stubs)"
   puts
   puts "  goal: #{GOAL.inspect}"

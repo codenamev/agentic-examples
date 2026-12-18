@@ -19,6 +19,12 @@
 # registry pick it. Point AGENTIC_API_BASE_URL at a local
 # OpenAI-compatible endpoint (Ollama, etc.) to record a local model.
 #
+# A second recording of the same example (another provider) goes in
+# beside the default one: `bin/record live_import_mapper --as openrouter`
+# writes <name>_openrouter.yml and replays with LIVE_CASSETTE=openrouter.
+# The plain <name>.yml is the default every CI and showcase run replays;
+# with no default recorded, replay falls back to the first variant.
+#
 # Recording is the only step that needs credentials. The cassette lands
 # in examples/cassettes/<name>.yml with every key scrubbed, next to
 # <name>.model.json (the provider and model, so replay builds the same
@@ -29,9 +35,11 @@ require "rbconfig"
 
 ROOT = File.expand_path("..", __dir__)
 name = ARGV[0].to_s.sub(/\.rb\z/, "")
+variant = (ARGV[1] == "--as") ? ARGV[2].to_s : ""
+abort("  --as needs a lowercase name, e.g. --as openrouter") unless variant.match?(/\A[a-z0-9_]*\z/)
 path = File.join(ROOT, "examples", "#{name}.rb")
 
-abort("usage: bin/record <live_example_name>") if name.empty?
+abort("usage: bin/record <live_example_name> [--as VARIANT]") if name.empty?
 abort("  no such example: #{path}") unless File.exist?(path)
 abort("  #{name} is not a live example (live examples are named live_*)") unless name.start_with?("live_")
 KEYS = %w[OPENAI_ACCESS_TOKEN AGENTIC_API_TOKEN AGENTIC_API_BASE_URL ANTHROPIC_API_KEY
@@ -41,17 +49,18 @@ unless KEYS.any? { |key| !ENV[key].to_s.empty? }
         "  (with AGENTIC_PROVIDER and AGENTIC_MODEL for a non-OpenAI model) and run me again")
 end
 
-cassette = File.join(ROOT, "examples", "cassettes", "#{name}.yml")
+cassette = File.join(ROOT, "examples", "cassettes", "#{variant.empty? ? name : "#{name}_#{variant}"}.yml")
 puts "RECORDING #{name} against a real LLM..."
 puts
-ok = system({"RECORD" => "1", "BUNDLE_GEMFILE" => File.join(ROOT, "Gemfile")},
+ok = system({"RECORD" => "1", "LIVE_CASSETTE" => variant, "BUNDLE_GEMFILE" => File.join(ROOT, "Gemfile")},
   RbConfig.ruby, "-rbundler/setup", path)
 puts
 if ok && File.exist?(cassette)
   puts "  recorded #{cassette.sub(ROOT + "/", "")} (#{File.size(cassette)} bytes, keys scrubbed)"
   puts "  and #{cassette.sub(ROOT + "/", "").sub(/\.yml\z/, ".model.json")} (provider and model)."
   puts "  eyeball the cassette once for anything you wouldn't publish, then commit both."
-  puts "  every future run replays it - verify with: bin/contribute check #{name}"
+  replay = variant.empty? ? "bin/contribute check #{name}" : "LIVE_CASSETTE=#{variant} bin/contribute check #{name}"
+  puts "  every future run replays it - verify with: #{replay}"
 else
   puts "  recording did not complete - the run above says why. nothing was committed."
   exit 1
