@@ -44,7 +44,7 @@ GEMIFIED = %w[
 CORE_SAFE = %w[
   json fileutils time date yaml securerandom set singleton net/http
   uri open3 stringio tmpdir digest erb forwardable monitor openssl
-  did_you_mean/levenshtein
+  did_you_mean/levenshtein rbconfig
 ].freeze
 
 requires = Dir[File.join(LIB, "**/*.rb")].flat_map { |file|
