@@ -44,20 +44,21 @@ unless RECORDING || File.exist?(File.join(CASSETTES, "#{CASSETTE}.yml"))
   puts "  deterministic tasks batch/upsert/journal the result."
   puts "  record it once (the only step that needs a key):"
   puts "    OPENAI_ACCESS_TOKEN=... bin/record #{NAME}   # or any RubyLLM provider:"
-  puts "    ANTHROPIC_API_KEY=... AGENTIC_PROVIDER=anthropic AGENTIC_MODEL=claude-sonnet-4-5 bin/record #{NAME}"
+  puts "    ANTHROPIC_API_KEY=... AGENTIC_PROVIDER=anthropic AGENTIC_MODEL=claude-sonnet-5-5 bin/record #{NAME}"
   puts "  after that every run replays the recording, offline, byte-for-byte."
   exit 0
 end
 
 # Any provider RubyLLM supports can record (AGENTIC_PROVIDER/AGENTIC_MODEL);
-# the choice is kept next to the cassette so replay builds the same requests
+# the choice is kept next to the cassette so replay builds the same requests,
+# with the temperature it was recorded at (none, unless the file names one)
 CHOICE_PATH = File.join(CASSETTES, "#{CASSETTE}.model.json")
 CHOICE = if RECORDING
-  {"provider" => ENV["AGENTIC_PROVIDER"], "model" => ENV.fetch("AGENTIC_MODEL", "gpt-4o-2024-08-06")}
+  {"provider" => ENV["AGENTIC_PROVIDER"], "model" => ENV.fetch("AGENTIC_MODEL", "gpt-6-luna")}
 else
-  File.exist?(CHOICE_PATH) ? JSON.parse(File.read(CHOICE_PATH)) : {"model" => "gpt-4o-2024-08-06"}
+  File.exist?(CHOICE_PATH) ? JSON.parse(File.read(CHOICE_PATH)) : {"model" => "gpt-6-luna"}
 end
-LLM = Agentic::LlmConfig.new(model: CHOICE["model"], provider: CHOICE["provider"]&.to_sym)
+LLM = Agentic::LlmConfig.new(model: CHOICE["model"], provider: CHOICE["provider"]&.to_sym, temperature: CHOICE["temperature"])
 PROVIDER_KEYS = %w[ANTHROPIC_API_KEY GEMINI_API_KEY OPENROUTER_API_KEY MISTRAL_API_KEY DEEPSEEK_API_KEY].freeze
 
 VCR.configure do |c|
@@ -74,11 +75,12 @@ VCR.configure do |c|
     # replay rebuilds it from the redacted replies, so the bodies still match
     [i.response, i.request].each { |part| part.body = part.body.gsub(/sk_(live|test)_[A-Za-z0-9]+/, "<REDACTED_KEY>") }
   end
-  # match on the whole request, body included: a prompt that changed since
+  # match on the whole request, body included (as JSON, since RubyLLM may
+  # reorder the keys between releases): a prompt that changed since
   # the recording fails replay instead of borrowing another task's answer
   # and every recorded interaction must be used: leftovers mean the cassette
   # holds more than this run asked for
-  c.default_cassette_options = {match_requests_on: [:method, :uri, :body], allow_unused_http_interactions: false}
+  c.default_cassette_options = {match_requests_on: [:method, :uri, :body_as_json], allow_unused_http_interactions: false}
 end
 
 # replay needs no credentials - every byte of HTTP comes from the cassette
