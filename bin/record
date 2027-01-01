@@ -10,12 +10,12 @@
 # another one, give its key and name the provider and model:
 #
 #   ANTHROPIC_API_KEY=... AGENTIC_PROVIDER=anthropic \
-#     AGENTIC_MODEL=claude-sonnet-4-5 bin/record live_import_mapper
+#     AGENTIC_MODEL=claude-sonnet-5-5 bin/record live_import_mapper
 #
 # Keys the live examples read: OPENAI_ACCESS_TOKEN or AGENTIC_API_TOKEN
 # (OpenAI), ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY,
 # MISTRAL_API_KEY, DEEPSEEK_API_KEY. AGENTIC_MODEL defaults to
-# gpt-4o-2024-08-06; leave AGENTIC_PROVIDER unset to let RubyLLM's model
+# gpt-6-luna; leave AGENTIC_PROVIDER unset to let RubyLLM's model
 # registry pick it. Point AGENTIC_API_BASE_URL at a local
 # OpenAI-compatible endpoint (Ollama, etc.) to record a local model.
 #

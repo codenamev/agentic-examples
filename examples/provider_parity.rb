@@ -36,10 +36,10 @@ def reply(provider, body)
   end
 end
 
-reply("anthropic", id: "msg_01", type: "message", role: "assistant", model: "claude-sonnet-4-5-20250929",
+reply("anthropic", id: "msg_01", type: "message", role: "assistant", model: "claude-sonnet-5-5-stub",
   content: [{type: "text", text: {category: "billing", urgency: 4, summary: "Charged twice for one order"}.to_json}],
   stop_reason: "end_turn", usage: {input_tokens: 88, output_tokens: 21})
-reply("openai", id: "resp_01", object: "response", status: "completed", model: "gpt-4o-2024-08-06",
+reply("openai", id: "resp_01", object: "response", status: "completed", model: "gpt-6-luna-stub",
   output: [{type: "message", id: "msg_02", role: "assistant", status: "completed",
             content: [{type: "output_text", annotations: [],
                        text: {category: "billing", urgency: 5, summary: "Double charge on order 7"}.to_json}]}],
@@ -62,7 +62,7 @@ end
 TICKET = [{role: "system", content: "Triage the support ticket. Urgency is 1-5."},
   {role: "user", content: "I was charged TWICE for order 7 and my rent is due. Fix this now."}]
 
-answers = {anthropic: "claude-sonnet-4-5", openai: "gpt-4o"}.to_h do |provider, model|
+answers = {anthropic: "claude-sonnet-5-5", openai: "gpt-6-luna"}.to_h do |provider, model|
   client = Agentic::LlmClient.new(Agentic::LlmConfig.new(model: model, provider: provider))
   [provider, client.complete(TICKET, output_schema: TRIAGE, fail_on_error: true)]
 end
@@ -84,8 +84,8 @@ answers.each do |provider, response|
   failures << "#{provider} broke the schema" unless response.content.keys.sort == %w[category summary urgency]
 end
 failures << "the two answers differ in shape" unless shape.call(answers[:anthropic].content) == shape.call(answers[:openai].content)
-failures << "anthropic's model not reported" unless answers[:anthropic].stats.model == "claude-sonnet-4-5-20250929"
-failures << "openai's model not reported" unless answers[:openai].stats.model == "gpt-4o-2024-08-06"
+failures << "anthropic's model not reported" unless answers[:anthropic].stats.model == "claude-sonnet-5-5-stub"
+failures << "openai's model not reported" unless answers[:openai].stats.model == "gpt-6-luna-stub"
 failures << "anthropic tokens wrong" unless answers[:anthropic].stats.total_tokens == 109
 failures << "anthropic wire shape wrong" unless anthropic && anthropic[:path] == "/v1/messages" &&
   anthropic[:headers]["X-Api-Key"] == "offline-anthropic" && anthropic[:body].dig("output_config", "format", "type") == "json_schema"
@@ -95,8 +95,8 @@ failures << "unset penalties were sent" if [anthropic, openai].compact.any? { |w
 
 puts "  what changed between the two calls: the provider keyword and the"
 puts "  model name. what didn't: the messages, the schema, the parse, the"
-puts "  Ruby hash you get back, and the receipt (stats.model names the"
-puts "  dated build each provider says answered). the wire formats are"
+puts "  Ruby hash you get back, and the receipt (stats.model is the"
+puts "  name each provider says answered). the wire formats are"
 puts "  nothing alike - a key header and output_config on one side, a"
 puts "  bearer token and a strict text.format on the other - and that is"
 puts "  RubyLLM's job now, not agentic's. the two models even disagree on"

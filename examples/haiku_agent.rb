@@ -51,6 +51,6 @@ puts poet.execute_capability("haiku", {topic: "autumn"})[:poem]
 # the same agent, the same message, a real LLM; only the provider changes:
 #
 #   Agentic.configure { |c| c.ruby_llm { |r| r.anthropic_api_key = ENV["ANTHROPIC_API_KEY"] } }
-#   llm = Agentic::LlmConfig.new(model: "claude-sonnet-4-5", provider: :anthropic)
+#   llm = Agentic::LlmConfig.new(model: "claude-sonnet-5-5", provider: :anthropic)
 #   plan = Agentic::TaskPlanner.new("Write a haiku about autumn", llm).plan
 #   puts plan.to_s
